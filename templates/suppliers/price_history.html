@@ -1,0 +1,16 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Price History{% endblock %}
+{% block page_title %}Price History{% endblock %}
+{% block sidebar %}
+  <a class="nav-link" href="{% url 'suppliers:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+  <a class="nav-link" href="{% url 'suppliers:product_list' %}"><i class="bi bi-box-seam"></i> My Products</a>
+  <a class="nav-link" href="{% url 'suppliers:product_add' %}"><i class="bi bi-plus-circle"></i> Add Product</a>
+  <a class="nav-link" href="{% url 'suppliers:stock_manage' %}"><i class="bi bi-layers"></i> Manage Stock</a>
+  <a class="nav-link" href="{% url 'suppliers:orders' %}"><i class="bi bi-receipt"></i> Orders</a>
+  <a class="nav-link" href="{% url 'suppliers:restock_requests' %}"><i class="bi bi-arrow-repeat"></i> Restock Requests</a>
+  <a class="nav-link active" href="{% url 'suppliers:price_history' %}"><i class="bi bi-graph-up"></i> Price History</a>
+  <a class="nav-link" href="{% url 'support:my_tickets' %}"><i class="bi bi-headset"></i> Support</a>
+{% endblock %}
+{% block content %}
+{% include 'partials/price_history_content.html' with back_url='suppliers:price_history' role='supplier' %}
+{% endblock %}

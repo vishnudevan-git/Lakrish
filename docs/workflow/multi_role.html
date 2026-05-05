@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Role System — LaKrish Mart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a1a2e; }
+  header { background: #2e7d32; color: #fff; padding: 1.5rem 2rem; }
+  header h1 { font-size: 1.6rem; }
+  header p { opacity: .8; font-size: .9rem; margin-top: .3rem; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
+
+  /* Role cards */
+  .roles-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .role-card {
+    background: #fff; border-radius: 12px; padding: 1.2rem 1rem;
+    text-align: center; cursor: pointer; border: 3px solid transparent;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: .2s;
+  }
+  .role-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,.12); }
+  .role-card.active { border-color: var(--c); background: var(--bg); }
+  .role-card .icon { font-size: 2.2rem; margin-bottom: .5rem; }
+  .role-card .name { font-weight: 700; font-size: .95rem; }
+  .role-card .desc { font-size: .75rem; color: #666; margin-top: .2rem; }
+
+  /* Panel */
+  .panel { background: #fff; border-radius: 14px; padding: 1.8rem; box-shadow: 0 2px 12px rgba(0,0,0,.08); display: none; }
+  .panel.active { display: block; }
+  .panel h2 { font-size: 1.3rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: .5rem; }
+
+  /* Flow steps */
+  .flow { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.5rem; }
+  .step {
+    background: #f8f9fa; border-radius: 10px; padding: .8rem 1rem;
+    border-left: 4px solid var(--c, #2e7d32); flex: 1; min-width: 180px;
+    position: relative;
+  }
+  .step .num { font-size: .7rem; font-weight: 700; color: var(--c, #2e7d32); text-transform: uppercase; letter-spacing: .05em; }
+  .step .title { font-weight: 700; margin: .2rem 0; }
+  .step .detail { font-size: .8rem; color: #555; }
+
+  /* Permissions table */
+  .perms { width: 100%; border-collapse: collapse; font-size: .85rem; margin-top: 1rem; }
+  .perms th { background: #f1f3f5; padding: .6rem .8rem; text-align: left; font-weight: 600; }
+  .perms td { padding: .55rem .8rem; border-bottom: 1px solid #f0f0f0; }
+  .perms tr:hover td { background: #fafafa; }
+  .yes { color: #2e7d32; font-weight: 700; }
+  .no  { color: #aaa; }
+  .partial { color: #e67e22; font-weight: 600; }
+
+  /* Multi-role section */
+  .multi-box { background: #e8f5e9; border-radius: 10px; padding: 1.2rem; margin-top: 1.5rem; }
+  .multi-box h3 { font-size: 1rem; margin-bottom: .8rem; color: #2e7d32; }
+  .combo { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .combo-tag {
+    background: #fff; border: 2px solid #2e7d32; border-radius: 20px;
+    padding: .3rem .9rem; font-size: .82rem; font-weight: 600; cursor: pointer;
+    transition: .15s;
+  }
+  .combo-tag:hover, .combo-tag.active { background: #2e7d32; color: #fff; }
+  .combo-detail { margin-top: 1rem; font-size: .85rem; color: #333; display: none; }
+  .combo-detail.active { display: block; }
+  .combo-detail ul { padding-left: 1.2rem; }
+  .combo-detail li { margin-bottom: .3rem; }
+
+  /* Login flow */
+  .login-flow { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+  .lf-step { background: #fff; border: 2px solid #dee2e6; border-radius: 8px; padding: .5rem .9rem; font-size: .82rem; font-weight: 600; }
+  .lf-arrow { color: #2e7d32; font-size: 1.2rem; font-weight: 700; }
+  .lf-step.highlight { border-color: #2e7d32; background: #e8f5e9; color: #2e7d32; }
+
+  .badge { display: inline-block; padding: .2rem .6rem; border-radius: 20px; font-size: .72rem; font-weight: 700; }
+  .badge-green { background: #e8f5e9; color: #2e7d32; }
+  .badge-blue  { background: #e3f2fd; color: #1565c0; }
+  .badge-orange{ background: #fff3e0; color: #e65100; }
+  .badge-red   { background: #fce4ec; color: #c62828; }
+  .badge-purple{ background: #f3e5f5; color: #6a1b9a; }
+
+  .section-title { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 .8rem; color: #444; border-bottom: 2px solid #e0e0e0; padding-bottom: .4rem; }
+  .note { background: #fff8e1; border-left: 4px solid #ffc107; padding: .7rem 1rem; border-radius: 6px; font-size: .82rem; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 LaKrish Mart — Multi-Role System</h1>
+  <p>Interactive guide: click a role to explore its permissions, workflow, and multi-role combinations</p>
+</header>
+
+<div class="container">
+
+  <!-- Role selector -->
+  <div class="roles-grid">
+    <div class="role-card" style="--c:#d32f2f;--bg:#fce4ec" onclick="showRole('admin')">
+      <div class="icon">🛡️</div>
+      <div class="name">Admin</div>
+      <div class="desc">Full control</div>
+    </div>
+    <div class="role-card" style="--c:#e65100;--bg:#fff3e0" onclick="showRole('supplier')">
+      <div class="icon">🏭</div>
+      <div class="name">Supplier</div>
+      <div class="desc">Add products</div>
+    </div>
+    <div class="role-card" style="--c:#1565c0;--bg:#e3f2fd" onclick="showRole('stockist')">
+      <div class="icon">📦</div>
+      <div class="name">Stockist</div>
+      <div class="desc">Handle charges</div>
+    </div>
+    <div class="role-card" style="--c:#00695c;--bg:#e0f2f1" onclick="showRole('distributor')">
+      <div class="icon">🚚</div>
+      <div class="name">Distributor</div>
+      <div class="desc">Sell to customers</div>
+    </div>
+    <div class="role-card" style="--c:#2e7d32;--bg:#e8f5e9" onclick="showRole('customer')">
+      <div class="icon">🛒</div>
+      <div class="name">Customer</div>
+      <div class="desc">Buy products</div>
+    </div>
+    <div class="role-card" style="--c:#6a1b9a;--bg:#f3e5f5" onclick="showRole('design')">
+      <div class="icon">🎨</div>
+      <div class="name">Design</div>
+      <div class="desc">UI & branding</div>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="panel" id="panel-admin" style="--c:#d32f2f">
+    <h2>🛡️ Admin <span class="badge badge-red">Full Access</span></h2>
+    <div class="section-title">Workflow</div>
+    <div class="flow">
+      <div class="step"><div class="num">Step 1</div><div class="title">Manage Users</div><div class="detail">Create suppliers, distributors, stockists. Reset passwords.</div></div>
+      <div class="step"><div class="num">Step 2</div><div class="title">Approve Products</div><div class="detail">Review pending products from suppliers. Approve → visible to distributors.</div></div>
+      <div class="step"><div class="num">Step 3</div><div class="title">Set Prices</div><div class="detail">Set base prices for each distributor per variant.</div></div>
+      <div class="step"><div class="num">Step 4</div><div class="title">Monitor Orders</div><div class="detail">View all orders across all distributors. Read-only reporting.</div></div>
+      <div class="step"><div class="num">Step 5</div><div class="title">Reports</div><div class="detail">Revenue, commissions, low stock alerts, export to Excel.</div></div>
+    </div>
+    <div class="section-title">Permissions</div>
+    <table class="perms">
+      <tr><th>Feature</th><th>Access</th></tr>
+      <tr><td>Create / manage all users</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Approve / reject products</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Set distributor prices</td><td class="yes">✔ Full</td></tr>
+      <tr><td>View all orders</td><td class="yes">✔ Read-only</td></tr>
+      <tr><td>Manage categories</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Commission rules</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Impersonate users</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Place orders</td><td class="no">✘ Not applicable</td></tr>
+    </table>
+    <div class="note">⚠️ Admin does NOT manage day-to-day orders — that's the distributor's job. Admin focuses on setup, approvals, and reporting.</div>
+  </div>
+
+  <!-- Supplier Panel -->
+  <div class="panel" id="panel-supplier" style="--c:#e65100">
+    <h2>🏭 Supplier <span class="badge badge-orange">Product Owner</span></h2>
+    <div class="section-title">Workflow</div>
+    <div class="flow">
+      <div class="step"><div class="num">Step 1</div><div class="title">Add Product</div><div class="detail">Upload product with variants, price, stock. Status = Pending.</div></div>
+      <div class="step"><div class="num">Step 2</div><div class="title">Admin Approves</div><div class="detail">Admin reviews and approves. Product becomes visible to distributors.</div></div>
+      <div class="step"><div class="num">Step 3</div><div class="title">Stockist Adds Charges</div><div class="detail">Stockist adds handling/processing charges before distributor sees price.</div></div>
+      <div class="step"><div class="num">Step 4</div><div class="title">Distributor Lists</div><div class="detail">Distributor sets their margin and lists product for customers.</div></div>
+      <div class="step"><div class="num">Step 5</div><div class="title">Restock Requests</div><div class="detail">Receive restock requests from stockist when stock is low.</div></div>
+    </div>
+    <div class="section-title">Special: Supplier + Distributor</div>
+    <div class="note">✅ If supplier also has a distributor role → product is <strong>auto-approved</strong> and listed in their own store immediately. Still goes to admin as pending for other distributors.</div>
+    <table class="perms">
+      <tr><th>Feature</th><th>Access</th></tr>
+      <tr><td>Add / edit own products</td><td class="yes">✔ Full</td></tr>
+      <tr><td>View own orders</td><td class="yes">✔ Read-only</td></tr>
+      <tr><td>Manage stock</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Set prices</td><td class="yes">✔ Own products</td></tr>
+      <tr><td>Approve products</td><td class="no">✘ Admin only</td></tr>
+      <tr><td>View other suppliers</td><td class="no">✘ No</td></tr>
+    </table>
+  </div>
+
+  <!-- Stockist Panel -->
+  <div class="panel" id="panel-stockist" style="--c:#1565c0">
+    <h2>📦 Stockist <span class="badge badge-blue">Charges & Pickup</span></h2>
+    <div class="section-title">Workflow</div>
+    <div class="flow">
+      <div class="step"><div class="num">Step 1</div><div class="title">View Approved Products</div><div class="detail">See all admin-approved products that need charges confirmed.</div></div>
+      <div class="step"><div class="num">Step 2</div><div class="title">Add Handling Charges</div><div class="detail">Add processing/handling fees per product. Confirm charges.</div></div>
+      <div class="step"><div class="num">Step 3</div><div class="title">Product Visible to Distributors</div><div class="detail">Only after charges_confirmed=True does distributor see the product.</div></div>
+      <div class="step"><div class="num">Step 4</div><div class="title">Restock Requests</div><div class="detail">Raise restock requests to suppliers when stock is low.</div></div>
+    </div>
+    <table class="perms">
+      <tr><th>Feature</th><th>Access</th></tr>
+      <tr><td>Add handling charges</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Confirm product charges</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Raise restock requests</td><td class="yes">✔ Full</td></tr>
+      <tr><td>View stock levels</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Approve products</td><td class="no">✘ Admin only</td></tr>
+      <tr><td>Manage customers</td><td class="no">✘ No</td></tr>
+    </table>
+  </div>
+
+  <!-- Distributor Panel -->
+  <div class="panel" id="panel-distributor" style="--c:#00695c">
+    <h2>🚚 Distributor <span class="badge" style="background:#e0f2f1;color:#00695c">Local Store Owner</span></h2>
+    <div class="section-title">Workflow</div>
+    <div class="flow">
+      <div class="step"><div class="num">Step 1</div><div class="title">List Products</div><div class="detail">Choose which approved products to sell. Set own margin/price.</div></div>
+      <div class="step"><div class="num">Step 2</div><div class="title">Invite Customers</div><div class="detail">Share invite link. Customers register under this distributor.</div></div>
+      <div class="step"><div class="num">Step 3</div><div class="title">Receive Orders</div><div class="detail">Customers place orders. Distributor sees them in dashboard.</div></div>
+      <div class="step"><div class="num">Step 4</div><div class="title">Fulfill Orders</div><div class="detail">Update status: confirmed → out for delivery → delivered.</div></div>
+      <div class="step"><div class="num">Step 5</div><div class="title">Earnings</div><div class="detail">Earn margin on each order. View earnings summary.</div></div>
+    </div>
+    <table class="perms">
+      <tr><th>Feature</th><th>Access</th></tr>
+      <tr><td>List / price products</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Manage own customers</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Process orders</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Set delivery charges</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Reward points program</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Approve products</td><td class="no">✘ Admin only</td></tr>
+      <tr><td>See other distributors</td><td class="no">✘ No</td></tr>
+    </table>
+  </div>
+
+  <!-- Customer Panel -->
+  <div class="panel" id="panel-customer" style="--c:#2e7d32">
+    <h2>🛒 Customer <span class="badge badge-green">Buyer</span></h2>
+    <div class="section-title">Workflow</div>
+    <div class="flow">
+      <div class="step"><div class="num">Step 1</div><div class="title">Register / Login</div><div class="detail">Via distributor invite link or direct registration.</div></div>
+      <div class="step"><div class="num">Step 2</div><div class="title">Browse Products</div><div class="detail">See only their distributor's listed products at distributor prices.</div></div>
+      <div class="step"><div class="num">Step 3</div><div class="title">Add to Cart / Buy Now</div><div class="detail">Add items, adjust qty, apply reward points.</div></div>
+      <div class="step"><div class="num">Step 4</div><div class="title">Checkout</div><div class="detail">Select address, payment method, confirm order.</div></div>
+      <div class="step"><div class="num">Step 5</div><div class="title">Edit Pending Order</div><div class="detail">Can edit items/address while order is still Pending.</div></div>
+    </div>
+    <table class="perms">
+      <tr><th>Feature</th><th>Access</th></tr>
+      <tr><td>Browse & buy products</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Manage addresses</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Edit pending orders</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Wishlist</td><td class="yes">✔ Full</td></tr>
+      <tr><td>Write reviews</td><td class="yes">✔ Verified purchases</td></tr>
+      <tr><td>See other customers</td><td class="no">✘ No</td></tr>
+      <tr><td>Manage products</td><td class="no">✘ No</td></tr>
+    </table>
+  </div>
+
+  <!-- Design Panel -->
+  <div class="panel" id="panel-design" style="--c:#6a1b9a">
+    <h2>🎨 Design <span class="badge badge-purple">UI Manager</span></h2>
+    <div class="section-title">What Design Can Do</div>
+    <div class="flow">
+      <div class="step"><div class="num">Theme</div><div class="title">Colors & Fonts</div><div class="detail">Change primary color, font family, button/card radius.</div></div>
+      <div class="step"><div class="num">Banners</div><div class="title">Homepage Banners</div><div class="detail">Upload, position (hero/mid/bottom), activate/deactivate.</div></div>
+      <div class="step"><div class="num">Badges</div><div class="title">Product Badges</div><div class="detail">Create labels: Organic, New, Hot, Best Seller with colors.</div></div>
+      <div class="step"><div class="num">Attributes</div><div class="title">Product Attributes</div><div class="detail">Define labels shown on product pages: Origin, Shelf Life.</div></div>
+      <div class="step"><div class="num">Layout</div><div class="title">Page Layout</div><div class="detail">Toggle homepage sections, grid columns, address fields.</div></div>
+    </div>
+    <div class="note">✅ Everything in the Design panel is click-and-save — no coding needed.</div>
+  </div>
+
+  <!-- Multi-role section (always visible) -->
+  <div style="margin-top:2.5rem">
+    <h2 style="font-size:1.2rem;margin-bottom:1rem">🔀 Multi-Role Combinations</h2>
+
+    <div class="section-title">Login Flow for Multi-Role Users</div>
+    <div class="login-flow">
+      <div class="lf-step">Enter mobile / email</div>
+      <div class="lf-arrow">→</div>
+      <div class="lf-step">Enter password</div>
+      <div class="lf-arrow">→</div>
+      <div class="lf-step highlight">Pick Role screen</div>
+      <div class="lf-arrow">→</div>
+      <div class="lf-step">Redirected to chosen portal</div>
+    </div>
+    <p style="font-size:.82rem;color:#666;margin-bottom:1rem">User can switch roles anytime from the top-right dropdown without logging out.</p>
+
+    <div class="section-title">Common Combinations — click to explore</div>
+    <div class="combo">
+      <div class="combo-tag" onclick="showCombo('sup-dist')">Supplier + Distributor</div>
+      <div class="combo-tag" onclick="showCombo('sup-dist-cust')">Supplier + Distributor + Customer</div>
+      <div class="combo-tag" onclick="showCombo('admin-design')">Admin + Design</div>
+      <div class="combo-tag" onclick="showCombo('dist-cust')">Distributor + Customer</div>
+    </div>
+
+    <div class="combo-detail" id="combo-sup-dist">
+      <strong>Supplier + Distributor</strong>
+      <ul>
+        <li>Adds products as Supplier → auto-approved for own distributor store immediately</li>
+        <li>Product still shows as <em>pending</em> in admin for wider distribution approval</li>
+        <li>Switches to Distributor role to manage pricing, customers, orders</li>
+        <li>No stockist charges step for own products</li>
+      </ul>
+    </div>
+    <div class="combo-detail" id="combo-sup-dist-cust">
+      <strong>Supplier + Distributor + Customer</strong>
+      <ul>
+        <li>All of the above, plus can shop as a customer in their own store</li>
+        <li>Switches to Customer role to browse and place orders</li>
+        <li>Cart and wishlist work normally in customer mode</li>
+        <li>This is the <em>distributor_1</em> account in this system</li>
+      </ul>
+    </div>
+    <div class="combo-detail" id="combo-admin-design">
+      <strong>Admin + Design</strong>
+      <ul>
+        <li>Manages site operations as Admin</li>
+        <li>Switches to Design role to update branding, banners, layout</li>
+        <li>Useful for a single person managing both operations and appearance</li>
+      </ul>
+    </div>
+    <div class="combo-detail" id="combo-dist-cust">
+      <strong>Distributor + Customer</strong>
+      <ul>
+        <li>Runs their own distribution business</li>
+        <li>Can also shop as a customer (e.g. personal purchases)</li>
+        <li>In customer mode, sees their own store's products and prices</li>
+      </ul>
+    </div>
+
+    <div class="section-title" style="margin-top:2rem">Role Permission Matrix</div>
+    <div style="overflow-x:auto">
+    <table class="perms">
+      <tr>
+        <th>Feature</th>
+        <th>Admin</th><th>Supplier</th><th>Stockist</th><th>Distributor</th><th>Customer</th><th>Design</th>
+      </tr>
+      <tr><td>Approve products</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Add products</td><td class="no">✘</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Add handling charges</td><td class="no">✘</td><td class="no">✘</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>List products / set margin</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Place orders</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="yes">✔</td><td class="no">✘</td></tr>
+      <tr><td>Manage branding / layout</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="yes">✔</td></tr>
+      <tr><td>Manage all users</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td><td class="partial">Own customers</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>View reports</td><td class="yes">✔</td><td class="partial">Own</td><td class="no">✘</td><td class="partial">Own</td><td class="no">✘</td><td class="no">✘</td></tr>
+      <tr><td>Process / deliver orders</td><td class="no">✘</td><td class="no">✘</td><td class="no">✘</td><td class="yes">✔</td><td class="no">✘</td><td class="no">✘</td></tr>
+    </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showRole(role) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+  const panel = document.getElementById('panel-' + role);
+  if (panel) panel.classList.add('active');
+  const cards = document.querySelectorAll('.role-card');
+  const names = ['admin','supplier','stockist','distributor','customer','design'];
+  const idx = names.indexOf(role);
+  if (idx >= 0 && cards[idx]) cards[idx].classList.add('active');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showCombo(id) {
+  document.querySelectorAll('.combo-detail').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.combo-tag').forEach(t => t.classList.remove('active'));
+  document.getElementById('combo-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Show admin by default
+showRole('admin');
+</script>
+</body>
+</html>

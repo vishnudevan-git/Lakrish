@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Price Layers — LaKrish Mart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --green: #2e7d32; }
+    body { background: #f4f6f8; }
+    .navbar { background: var(--green) !important; }
+    .navbar-brand, .nav-link { color: #fff !important; }
+    .nav-link:hover { color: #c8e6c9 !important; }
+    .hero { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 2.8rem 1rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2rem; font-weight: 700; }
+
+    /* Layer cards */
+    .layer { border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: .5rem; }
+    .layer-1 { background: #e3f2fd; border-left: 5px solid #3b82f6; }
+    .layer-2 { background: #fce4ec; border-left: 5px solid #ef4444; }
+    .layer-total { background: #e8f5e9; border-left: 5px solid #2e7d32; }
+    .layer-3 { background: #f3e5f5; border-left: 5px solid #8b5cf6; }
+    .layer-final { background: #fff8e1; border-left: 5px solid #f59e0b; }
+    .layer-mrp { background: #fff3e0; border-left: 5px solid #ff7043; }
+    .layer-label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; margin-bottom: .3rem; }
+    .layer-value { font-size: 1.5rem; font-weight: 800; }
+    .layer-desc { font-size: .82rem; color: #555; margin-top: .3rem; }
+
+    .plus-sign { text-align: center; font-size: 1.4rem; color: #aaa; margin: .1rem 0; }
+    .equals-sign { text-align: center; font-size: 1.6rem; color: #2e7d32; font-weight: 800; margin: .1rem 0; }
+
+    /* Calculator */
+    .calc-card { background: #fff; border-radius: 14px; box-shadow: 0 2px 16px rgba(0,0,0,.1); padding: 2rem; }
+    .calc-input { border-radius: 8px; border: 1.5px solid #ddd; padding: .5rem .9rem; font-size: .95rem; width: 100%; }
+    .calc-input:focus { outline: none; border-color: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,.15); }
+    .calc-result { background: #e8f5e9; border-radius: 10px; padding: 1.2rem 1.5rem; margin-top: 1.5rem; }
+    .result-row { display: flex; justify-content: space-between; align-items: center; padding: .4rem 0; border-bottom: 1px solid #c8e6c9; font-size: .9rem; }
+    .result-row:last-child { border-bottom: none; font-weight: 800; font-size: 1.05rem; }
+    .result-label { color: #555; }
+    .result-val { font-weight: 700; color: #1b5e20; }
+    .mrp-warning { background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 8px; padding: .6rem 1rem; font-size: .83rem; color: #e65100; margin-top: .8rem; display: none; }
+
+    /* Weight rule box */
+    .rule-box { background: #f3e5f5; border-radius: 10px; padding: 1rem 1.3rem; border-left: 4px solid #8b5cf6; }
+
+    footer { background: var(--green); color: #c8e6c9; text-align: center; padding: 1.2rem; font-size: .85rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart Docs</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="roles.html">Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="product_flow.html">Product Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="order_flow.html">Order Flow</a></li>
+        <li class="nav-item"><a class="nav-link fw-semibold" href="price_flow.html">Price Layers</a></li>
+        <li class="nav-item"><a class="nav-link" href="restock_flow.html">Restock</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_flow.html">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><i class="bi bi-layers-fill me-2"></i>Price Layers</h1>
+  <p class="mt-2 opacity-75">How the final customer price is built up layer by layer</p>
+</div>
+
+<div class="container py-5">
+  <div class="row g-5">
+
+    <!-- Visual layers -->
+    <div class="col-12 col-lg-5">
+      <h5 class="fw-bold mb-3">Price Stack</h5>
+
+      <div class="layer layer-1">
+        <div class="layer-label" style="color:#1565c0">Layer 1 — Supplier</div>
+        <div class="layer-value" style="color:#1565c0">Supplier Price</div>
+        <div class="layer-desc">Base cost set by the supplier per variant</div>
+      </div>
+
+      <div class="plus-sign">+</div>
+
+      <div class="layer layer-2">
+        <div class="layer-label" style="color:#c62828">Layer 2 — Stockist Charges</div>
+        <div class="layer-value" style="color:#c62828">+ Charges</div>
+        <div class="layer-desc">
+          Charges are scoped at three levels — only the most specific charge per stage applies:<br>
+          <span class="badge bg-danger mt-1">product</span> overrides
+          <span class="badge bg-warning text-dark">supplier</span> overrides
+          <span class="badge bg-secondary">global</span>
+        </div>
+      </div>
+
+      <div class="equals-sign">=</div>
+
+      <div class="layer layer-total">
+        <div class="layer-label" style="color:#1b5e20">Stockist Price (Distributor's Cost)</div>
+        <div class="layer-value" style="color:#1b5e20">Stockist Price</div>
+        <div class="layer-desc">This is what the distributor pays as their cost base</div>
+      </div>
+
+      <div class="plus-sign">+</div>
+
+      <div class="layer layer-3">
+        <div class="layer-label" style="color:#4a148c">Layer 3 — Distributor Margin</div>
+        <div class="layer-value" style="color:#4a148c">+ Margin</div>
+        <div class="layer-desc">% of stockist price <strong>or</strong> ₹/kg weight-based</div>
+      </div>
+
+      <div class="equals-sign">=</div>
+
+      <div class="layer layer-final">
+        <div class="layer-label" style="color:#e65100">Customer Price</div>
+        <div class="layer-value" style="color:#e65100">Customer Price</div>
+        <div class="layer-desc">What the customer sees and pays</div>
+      </div>
+
+      <div class="plus-sign">+</div>
+
+      <div class="layer" style="background:#e0f7fa; border-left:5px solid #00838f;">
+        <div class="layer-label" style="color:#006064">Layer 4 — Delivery Zone Charge</div>
+        <div class="layer-value" style="color:#006064">+ Delivery</div>
+        <div class="layer-desc">Zone-based charge set by distributor. Free if order exceeds zone's <code>free_delivery_above</code> threshold. Customers not in a zone use the distributor's default charge.</div>
+      </div>
+
+      <div class="plus-sign" style="color:#ff7043">⚠️</div>
+
+      <div class="layer layer-mrp">
+        <div class="layer-label" style="color:#bf360c">MRP — Ceiling</div>
+        <div class="layer-value" style="color:#bf360c">≤ MRP</div>
+        <div class="layer-desc">Customer price must never exceed MRP. Supplier can set a custom MRP per variant (via "Show MRP"). During auto-price sync, MRP is only updated to match selling price if no higher MRP is already set — preserving the supplier's custom ceiling. Delivery charge is separate and added on top.</div>
+      </div>
+
+      <!-- Weight rule -->
+      <div class="rule-box mt-4">
+        <h6 class="fw-bold mb-2" style="color:#4a148c"><i class="bi bi-calculator me-2"></i>Weight-Based Margin Rule</h6>
+        <p class="mb-1 small"><strong>weight &lt; 1 kg:</strong> markup = rate ÷ 2</p>
+        <p class="mb-0 small"><strong>weight ≥ 1 kg:</strong> markup = rate × weight_kg</p>
+        <p class="mt-2 mb-0 small text-muted">Example: rate = ₹20/kg, weight = 500g → markup = ₹20 ÷ 2 = ₹10</p>
+        <p class="mb-0 small text-muted">Example: rate = ₹20/kg, weight = 2kg → markup = ₹20 × 2 = ₹40</p>
+      </div>
+
+      <!-- Charge scope rule -->
+      <div class="rule-box mt-3" style="background:#fce4ec; border-left-color:#ef4444;">
+        <h6 class="fw-bold mb-2" style="color:#b71c1c"><i class="bi bi-funnel-fill me-2"></i>Charge Scope Priority Rule</h6>
+        <p class="mb-1 small">Each charge stage (shipping, packing, etc.) resolves to <strong>one charge only</strong> — the most specific:</p>
+        <ol class="mb-1 small ps-3">
+          <li><strong>Product-level</strong> — charge tied to a specific product (highest priority)</li>
+          <li><strong>Supplier-level</strong> — charge tied to all products from a supplier</li>
+          <li><strong>Global</strong> — charge applies to all suppliers &amp; products (lowest priority)</li>
+        </ol>
+        <p class="mb-0 small text-muted">Charges across scopes are <em>not</em> additive for the same stage — only the winning scope is used.</p>
+      </div>
+    </div>
+
+    <!-- Interactive calculator -->
+    <div class="col-12 col-lg-7">
+      <div class="calc-card">
+        <h5 class="fw-bold mb-4"><i class="bi bi-calculator-fill text-success me-2"></i>Live Price Calculator</h5>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">Supplier Price (₹)</label>
+            <input type="number" class="calc-input" id="supplierPrice" value="100" min="0" step="0.01">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold small">MRP (₹) — optional ceiling</label>
+            <input type="number" class="calc-input" id="mrp" value="200" min="0" step="0.01">
+          </div>
+
+          <div class="col-12"><hr class="my-1">
+            <p class="small fw-bold text-danger mb-1">Stockist Charges</p>
+            <p class="small text-muted mb-2">Charges are scoped: <strong>product &gt; supplier &gt; global</strong>. Per stage, only the most specific charge applies — not additive across scopes.</p>
+          </div>
+
+          <div class="col-sm-4">
+            <label class="form-label small">Shipping (₹)</label>
+            <input type="number" class="calc-input" id="shipping" value="5" min="0" step="0.01">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label small">Packing (₹)</label>
+            <input type="number" class="calc-input" id="packing" value="3" min="0" step="0.01">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label small">Cleaning (₹)</label>
+            <input type="number" class="calc-input" id="cleaning" value="2" min="0" step="0.01">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label small">Shortage (₹)</label>
+            <input type="number" class="calc-input" id="shortage" value="1" min="0" step="0.01">
+          </div>
+          <div class="col-sm-4">
+            <label class="form-label small">Handling (₹)</label>
+            <input type="number" class="calc-input" id="handling" value="2" min="0" step="0.01">
+          </div>
+
+          <div class="col-12"><hr class="my-1"><p class="small fw-bold mb-2" style="color:#4a148c">Distributor Margin</p></div>
+
+          <div class="col-sm-6">
+            <label class="form-label small">Margin Type</label>
+            <select class="calc-input" id="marginType">
+              <option value="percent">% of Stockist Price</option>
+              <option value="weight">₹/kg (Weight-Based)</option>
+            </select>
+          </div>
+          <div class="col-sm-3" id="marginPctGroup">
+            <label class="form-label small">Margin %</label>
+            <input type="number" class="calc-input" id="marginPct" value="20" min="0" step="0.1">
+          </div>
+          <div class="col-sm-3 d-none" id="marginWeightGroup">
+            <label class="form-label small">Rate (₹/kg)</label>
+            <input type="number" class="calc-input" id="marginRate" value="20" min="0" step="0.01">
+          </div>
+          <div class="col-sm-3 d-none" id="weightGroup">
+            <label class="form-label small">Weight (kg)</label>
+            <input type="number" class="calc-input" id="weight" value="0.5" min="0.001" step="0.001">
+          </div>
+        </div>
+
+        <div class="calc-result" id="calcResult">
+          <div class="result-row"><span class="result-label">Supplier Price</span><span class="result-val" id="r-supplier">₹100.00</span></div>
+          <div class="result-row"><span class="result-label">+ Total Stockist Charges</span><span class="result-val" id="r-charges">₹13.00</span></div>
+          <div class="result-row"><span class="result-label">= Stockist Price</span><span class="result-val" id="r-stockist">₹113.00</span></div>
+          <div class="result-row"><span class="result-label">+ Distributor Margin</span><span class="result-val" id="r-margin">₹22.60</span></div>
+          <div class="result-row"><span class="result-label">= Customer Price</span><span class="result-val" id="r-customer" style="color:#2e7d32; font-size:1.2rem">₹135.60</span></div>
+        </div>
+
+        <div class="mrp-warning" id="mrpWarning">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>Warning:</strong> Customer price exceeds MRP! Price will be capped at MRP.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  LaKrish Mart Workflow Docs &nbsp;|&nbsp; Last updated: <span id="date"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});
+
+  const ids = ['supplierPrice','mrp','shipping','packing','cleaning','shortage','handling','marginType','marginPct','marginRate','weight'];
+  ids.forEach(id => document.getElementById(id).addEventListener('input', calc));
+
+  document.getElementById('marginType').addEventListener('change', function() {
+    const isPct = this.value === 'percent';
+    document.getElementById('marginPctGroup').classList.toggle('d-none', !isPct);
+    document.getElementById('marginWeightGroup').classList.toggle('d-none', isPct);
+    document.getElementById('weightGroup').classList.toggle('d-none', isPct);
+    calc();
+  });
+
+  function v(id) { return parseFloat(document.getElementById(id).value) || 0; }
+  function fmt(n) { return '₹' + n.toFixed(2); }
+
+  function calc() {
+    const supplier = v('supplierPrice');
+    const mrp = v('mrp');
+    const charges = v('shipping') + v('packing') + v('cleaning') + v('shortage') + v('handling');
+    const stockist = supplier + charges;
+
+    let margin = 0;
+    const type = document.getElementById('marginType').value;
+    if (type === 'percent') {
+      margin = stockist * v('marginPct') / 100;
+    } else {
+      const rate = v('marginRate');
+      const wt = v('weight');
+      margin = wt < 1 ? rate / 2 : rate * wt;
+    }
+
+    let customer = stockist + margin;
+    const mrpWarning = document.getElementById('mrpWarning');
+    if (mrp > 0 && customer > mrp) {
+      mrpWarning.style.display = 'block';
+      customer = mrp;
+    } else {
+      mrpWarning.style.display = 'none';
+    }
+
+    document.getElementById('r-supplier').textContent = fmt(supplier);
+    document.getElementById('r-charges').textContent = fmt(charges);
+    document.getElementById('r-stockist').textContent = fmt(stockist);
+    document.getElementById('r-margin').textContent = fmt(margin);
+    document.getElementById('r-customer').textContent = fmt(customer);
+  }
+
+  calc();
+</script>
+</body>
+</html>

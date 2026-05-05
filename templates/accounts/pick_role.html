@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}Choose Interface — LaKrish Mart{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h4 class="text-center mb-1">🌿 Welcome, {{ user.get_full_name|default:user.username }}</h4>
+          <p class="text-center text-muted mb-4">Your account has multiple roles. Choose how you'd like to continue.</p>
+          <div class="d-flex flex-column gap-3">
+            {% for role, info in role_info %}
+            <form method="post" action="{% url 'accounts:switch_role' %}">
+              {% csrf_token %}
+              <input type="hidden" name="role" value="{{ role }}">
+              <button type="submit" class="btn btn-outline-{{ info.2 }} w-100 d-flex align-items-center gap-3 p-3">
+                <i class="bi {{ info.1 }} fs-4"></i>
+                <div class="text-start">
+                  <div class="fw-semibold">{{ info.0 }}</div>
+                  <div class="small text-muted">Continue as {{ role|title }}</div>
+                </div>
+                <i class="bi bi-arrow-right ms-auto"></i>
+              </button>
+            </form>
+            {% endfor %}
+          </div>
+          <hr>
+          <div class="text-center small">
+            <a href="{% url 'accounts:logout' %}" class="text-danger">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

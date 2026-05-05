@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stockist — Roles, Responsibilities & Pricing Guide</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    @media print { .no-print { display: none !important; } .page-break { page-break-before: always; } }
+    body { background: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+    .doc-header { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: #fff; padding: 2.5rem 1rem; text-align: center; }
+    .doc-header h1 { font-size: 2rem; font-weight: 700; }
+    .section { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,.06); padding: 2rem; margin-bottom: 2rem; }
+    .section h2 { font-size: 1.3rem; font-weight: 700; color: #1b5e20; border-bottom: 3px solid #2e7d32; padding-bottom: .5rem; margin-bottom: 1.2rem; }
+    .section h3 { font-size: 1.05rem; font-weight: 600; color: #333; margin-top: 1.5rem; }
+    .screenshot-box {
+      border: 2px dashed #aaa; border-radius: 10px; background: #f0f0f0;
+      min-height: 200px; display: flex; align-items: center; justify-content: center;
+      color: #888; font-size: .9rem; margin: 1rem 0; position: relative; overflow: hidden;
+    }
+    .screenshot-box img { max-width: 100%; border-radius: 8px; }
+    .screenshot-label { position: absolute; top: 8px; left: 12px; background: #2e7d32; color: #fff; padding: 2px 10px; border-radius: 4px; font-size: .75rem; font-weight: 600; }
+    .notes-box {
+      border: 1.5px solid #ffb74d; border-radius: 8px; background: #fff8e1;
+      padding: 1rem; margin: 1rem 0; min-height: 80px;
+    }
+    .notes-box::before { content: '📝 Your Notes:'; display: block; font-weight: 600; font-size: .85rem; color: #e65100; margin-bottom: .5rem; }
+    .notes-box[contenteditable] { outline: none; }
+    .price-flow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+    .price-box { background: #e8f5e9; border: 2px solid #2e7d32; border-radius: 8px; padding: .6rem 1rem; text-align: center; min-width: 120px; }
+    .price-box.highlight { background: #fff3e0; border-color: #e65100; }
+    .price-arrow { font-size: 1.5rem; color: #2e7d32; }
+    .role-badge { display: inline-block; padding: .3em .8em; border-radius: 20px; font-size: .8rem; font-weight: 600; }
+    .toc a { text-decoration: none; color: #1b5e20; display: block; padding: .3rem 0; border-bottom: 1px solid #eee; }
+    .toc a:hover { background: #e8f5e9; padding-left: .5rem; }
+    .checklist li { padding: .3rem 0; }
+    .checklist li::marker { content: '☐ '; }
+    .checklist li.done::marker { content: '☑ '; color: #2e7d32; }
+  </style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1><i class="bi bi-boxes me-2"></i>Stockist — Complete Guide</h1>
+  <p class="mb-0 opacity-75">Roles, Responsibilities, Pricing & Workflow</p>
+  <p class="small opacity-50 mt-2">LaKrish Mart · Last updated: <span id="docDate"></span></p>
+</div>
+
+<div class="container py-4" style="max-width: 900px;">
+
+  <!-- Table of Contents -->
+  <div class="section no-print">
+    <h2><i class="bi bi-list-ol me-2"></i>Table of Contents</h2>
+    <div class="toc">
+      <a href="#role">1. What is a Stockist?</a>
+      <a href="#responsibilities">2. Stockist Responsibilities</a>
+      <a href="#pricing">3. Pricing Flow — How Prices Work</a>
+      <a href="#charges">4. Processing Charges (Step by Step)</a>
+      <a href="#confirm">5. Confirming Products for Distributors</a>
+      <a href="#orders">6. Order Fulfillment Flow</a>
+      <a href="#restock-dist">7. Distributor Restock Requests</a>
+      <a href="#restock-own">8. Stockist's Own Restock</a>
+      <a href="#inventory">9. Inventory Management</a>
+      <a href="#dashboard">10. Dashboard Overview</a>
+      <a href="#rules">11. Business Rules & Restrictions</a>
+      <a href="#checklist">12. Setup Checklist</a>
+    </div>
+  </div>
+
+  <!-- 1. What is a Stockist -->
+  <div class="section" id="role">
+    <h2>1. What is a Stockist?</h2>
+    <p>A <strong>Stockist</strong> is the middleman between <span class="role-badge" style="background:#3b82f6;color:#fff">Suppliers</span> and <span class="role-badge" style="background:#10b981;color:#fff">Distributors</span>. They:</p>
+
+    <h3>Stock Holding</h3>
+    <ul>
+      <li><strong>Buffer stock is optional</strong> — it is the supplier's choice whether to hold stock with the stockist or not.</li>
+      <li>When a new order comes in and the stockist does not have stock, they will <strong>procure from the supplier and deliver to the distributor</strong>.</li>
+      <li>At the time of procuring for an order, the stockist has the option to <strong>buy extra stock</strong> from the supplier for future orders.</li>
+      <li><strong>Exception:</strong> If a distributor is also a supplier, the stockist has <strong>no involvement</strong> in those products — no stock tracking, no charges, no transactions.</li>
+    </ul>
+
+    <h3>Processing Charges</h3>
+    <ul>
+      <li>Charges can be set at <strong>3 levels</strong>: Global (all suppliers + products), Supplier-wise, or Product-wise.</li>
+      <li>Charge types: Shipping, Packing, Cleaning, Wastage, Handling.</li>
+      <li>Charge modes: <strong>Fixed ₹ per unit</strong>, <strong>% of supplier price</strong>, or <strong>₹ per kg (weight-based)</strong>.</li>
+      <li>Global charges apply to all. Supplier-wise overrides global for that supplier. Product-wise overrides both for that product.</li>
+      <li>View all products under a supplier with all charge options in one screen.</li>
+    </ul>
+
+    <h3>Pickup & Delivery Options</h3>
+    <ul>
+      <li>Supplier can <strong>deliver to stockist's location</strong> directly.</li>
+      <li>Supplier can <strong>send to a transport office</strong> — stockist picks up from there.</li>
+      <li>Stockist can <strong>pick up from supplier</strong> directly.</li>
+      <li>For delivery to distributor: <strong>Distributor can pick up</strong> from stockist, OR <strong>stockist can deliver</strong> to distributor.</li>
+      <li>Charges may vary based on the pickup/delivery method chosen.</li>
+    </ul>
+
+    <h3>Confirm Product Pricing</h3>
+    <ul>
+      <li>No changes to this step — stockist confirms charges before distributors can list products.</li>
+    </ul>
+
+    <div class="price-flow">
+      <div class="price-box"><small class="text-muted">Supplier</small><br><strong>Base Price</strong></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box highlight"><small class="text-muted">Stockist</small><br><strong>+ Charges</strong></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box"><small class="text-muted">Distributor</small><br><strong>+ Margin</strong></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box"><small class="text-muted">Customer</small><br><strong>Final Price</strong></div>
+    </div>
+
+    <div class="alert alert-warning small mt-3">
+      <i class="bi bi-exclamation-triangle me-1"></i>
+      <strong>Distributor-Supplier products:</strong> If a distributor is also a supplier, the stockist has zero involvement — no charges, no stock tracking, no transactions for those products.
+    </div>
+
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 2. Responsibilities -->
+  <div class="section" id="responsibilities">
+    <h2>2. Stockist Responsibilities</h2>
+    <table class="table table-bordered small">
+      <thead class="table-dark">
+        <tr><th style="width:40%">Responsibility</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Optional Buffer Stock</strong></td><td>Supplier decides whether to hold stock with stockist. If no buffer stock, stockist procures from supplier on each order. Can optionally buy extra at that time.</td></tr>
+        <tr><td><strong>Set Processing Charges</strong></td><td>Add charges at 3 levels: Global, Supplier-wise, Product-wise. Charge types: shipping, packing, cleaning, wastage, handling. Modes: fixed ₹, % of price, ₹/kg.</td></tr>
+        <tr><td><strong>Confirm Product Release</strong></td><td>After setting charges, click "Confirm" to release the product to distributors. Until confirmed, distributors can see the product but cannot set prices or list it.</td></tr>
+        <tr><td><strong>Pickup from Supplier</strong></td><td>Stockist picks up from supplier directly, OR collects from transport office if supplier sent via transport.</td></tr>
+        <tr><td><strong>Delivery to Distributor</strong></td><td>Stockist delivers to distributor, OR distributor picks up from stockist. Charges vary by method.</td></tr>
+        <tr><td><strong>Handle Distributor Restock</strong></td><td>When distributors request more stock, stockist approves, picks fulfillment method, collects from supplier, and delivers.</td></tr>
+        <tr><td><strong>Manage Buffer Inventory</strong></td><td>Track own buffer stock levels. Request restocks from suppliers when low.</td></tr>
+        <tr><td><strong>Skip Distributor-Supplier Products</strong></td><td>If a distributor is also a supplier, stockist has zero involvement in those products — no charges, no stock, no transactions.</td></tr>
+      </tbody>
+    </table>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 3. Pricing Flow -->
+  <div class="section page-break" id="pricing">
+    <h2>3. Pricing Flow — How Prices Work</h2>
+    <h3>Price Layers (Example: Almonds 500g)</h3>
+    <table class="table table-bordered small">
+      <thead class="table-success">
+        <tr><th>Layer</th><th>Who Sets It</th><th>Example</th><th>Calculation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Supplier Price</td><td>Supplier</td><td>₹200.00</td><td>Base cost of goods</td></tr>
+        <tr class="table-warning"><td><strong>Stockist Price</strong></td><td><strong>Stockist</strong></td><td><strong>₹225.00</strong></td><td>₹200 + ₹15 shipping + ₹10 packing = ₹225</td></tr>
+        <tr><td>Distributor Price</td><td>Distributor</td><td>₹270.00</td><td>₹225 + 20% margin = ₹270</td></tr>
+        <tr><td>Customer Pays</td><td>—</td><td>₹270.00 + delivery</td><td>Distributor price + zone delivery charge</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Charge Types Available</h3>
+    <table class="table table-bordered small">
+      <thead class="table-light">
+        <tr><th>Type</th><th>How It Works</th><th>Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Fixed ₹ per unit</strong></td><td>Flat amount added per pack</td><td>+₹15 per pack</td></tr>
+        <tr><td><strong>% of supplier price</strong></td><td>Percentage of the supplier's selling price</td><td>+5% of ₹200 = +₹10</td></tr>
+        <tr><td><strong>₹ per kg (weight-based)</strong></td><td>Amount per kg, scaled by variant weight</td><td>₹30/kg → 500g pack = +₹15</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Charge Stages</h3>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="badge bg-primary">🚚 Shipping / Transport</span>
+      <span class="badge bg-info text-dark">📦 Packing / Packaging</span>
+      <span class="badge bg-success">🧹 Cleaning / Grading</span>
+      <span class="badge bg-warning text-dark">📉 Shortage / Wastage</span>
+      <span class="badge bg-secondary">🏗️ Handling / Labour</span>
+      <span class="badge bg-dark">🔧 Other</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 4. Processing Charges Step by Step -->
+  <div class="section" id="charges">
+    <h2>4. Processing Charges (Step by Step)</h2>
+    <p>URL: <code>/stockist/processing-charges/</code></p>
+
+    <h3>3-Level Charge System</h3>
+    <table class="table table-bordered small mb-3">
+      <thead class="table-light">
+        <tr><th>Level</th><th>Scope</th><th>Priority</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Global</strong></td><td>Applies to ALL suppliers and ALL products</td><td>Lowest (overridden by supplier/product)</td></tr>
+        <tr><td><strong>Supplier-wise</strong></td><td>Applies to all products from a specific supplier</td><td>Medium (overrides global, overridden by product)</td></tr>
+        <tr><td><strong>Product-wise</strong></td><td>Applies to a specific product only</td><td>Highest (overrides everything)</td></tr>
+      </tbody>
+    </table>
+    <p class="small text-muted">Example: Global shipping ₹10 → Supplier A shipping ₹15 → Product X shipping ₹20. Product X uses ₹20, other products from Supplier A use ₹15, all others use ₹10.</p>
+
+    <h3>Supplier View — All Products at Once</h3>
+    <p>View all products from a supplier in one screen. Set charges for all products under that supplier, or override individual products.</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Supplier-wise Charge View</span>
+      <span>📸 Paste screenshot showing all products from one supplier with charge options</span>
+    </div>
+
+    <h3>Step 1: See Pending Products</h3>
+    <p>After admin approves a product, it appears in the "Pending Release" section. The stockist must add charges and confirm before distributors can use it.</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Pending Products List</span>
+      <span>📸 Paste screenshot of Processing Charges page showing pending products</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+
+    <h3>Step 2: Add Charges (Global / Supplier / Product)</h3>
+    <p>Choose the scope (global, supplier, or product), select a stage (shipping, packing, etc.), set the charge type and value, then click Add.</p>
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle me-1"></i>
+      <strong>Weight-based charges:</strong> Use "₹ per kg" mode. For a 500g pack, the charge is automatically halved. For a 2kg pack, it's doubled.
+    </div>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Add Charge Form with Scope Selector</span>
+      <span>📸 Paste screenshot of the add charge form showing global/supplier/product options</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+
+    <h3>Step 3: Review Charges</h3>
+    <p>Multiple charges can be added per product. Each shows the stage, type, and calculated amount. Toggle active/inactive as needed. Delete if no longer applicable.</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Charges List for a Product</span>
+      <span>📸 Paste screenshot showing multiple charges on a product</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+
+    <h3>Step 4: Confirm & Release</h3>
+    <p>Click the <strong>"Confirm"</strong> button to release the product to distributors. After this:</p>
+    <ul>
+      <li>Distributors can see the product in their catalogue</li>
+      <li>Distributors can set their margin and list it for customers</li>
+      <li>The stockist price (supplier + charges) becomes the distributor's base/cost price</li>
+    </ul>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Confirm Button</span>
+      <span>📸 Paste screenshot of the confirm/release button</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 5. Confirming Products -->
+  <div class="section page-break" id="confirm">
+    <h2>5. Confirming Products for Distributors</h2>
+    <h3>Before Confirmation (Distributor View)</h3>
+    <p>Distributor sees the product but controls are locked:</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Distributor Catalogue — Locked Product</span>
+      <span>📸 Paste screenshot showing "⏳ Pending Stockist Charges" badge and locked controls</span>
+    </div>
+
+    <h3>After Confirmation (Distributor View)</h3>
+    <p>Distributor can now set margin, price, and list the product:</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Distributor Catalogue — Unlocked Product</span>
+      <span>📸 Paste screenshot showing active controls after stockist confirms</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+
+    <div class="alert alert-info small">
+      <i class="bi bi-info-circle me-1"></i>
+      <strong>Exception:</strong> When a distributor is also a supplier, their own products skip the stockist step entirely. Charges are auto-confirmed on admin approval.
+    </div>
+  </div>
+
+  <!-- 6. Order Fulfillment -->
+  <div class="section" id="orders">
+    <h2>6. Order Fulfillment Flow</h2>
+    <p>URL: <code>/stockist/orders/</code></p>
+    <p>When a customer order needs supplier fulfillment (distributor has no stock), the stockist handles the physical pickup and delivery.</p>
+
+    <h3>Status Flow</h3>
+    <div class="price-flow">
+      <div class="price-box"><small>Order</small><br><span class="badge bg-warning text-dark">confirmed</span></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box highlight"><small>Stockist picks</small><br><span class="badge bg-primary">stockist_picked</span></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box"><small>Delivered</small><br><span class="badge bg-success">at_distributor</span></div>
+    </div>
+
+    <h3>Step 1: See Confirmed Orders</h3>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Stockist Order List</span>
+      <span>📸 Paste screenshot of order list with confirmed orders</span>
+    </div>
+
+    <h3>Step 2: Pick from Supplier</h3>
+    <p>Click "Pick from Supplier" → status changes to <code>stockist_picked</code></p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Order Detail — Pick Action</span>
+      <span>📸 Paste screenshot of order detail with Pick button</span>
+    </div>
+
+    <h3>Step 3: Deliver to Distributor</h3>
+    <p>Click "Deliver to Distributor" → status changes to <code>at_distributor</code>. Stock batch is auto-created at the distributor.</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Order Detail — Deliver Action</span>
+      <span>📸 Paste screenshot of order detail with Deliver button</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 7. Distributor Restock -->
+  <div class="section page-break" id="restock-dist">
+    <h2>7. Distributor Restock Requests</h2>
+    <p>URL: <code>/stockist/distributor-restock/</code></p>
+    <p>When distributors need more stock, they send restock requests. The stockist manages the entire fulfillment.</p>
+
+    <h3>Status Flow</h3>
+    <div class="price-flow">
+      <div class="price-box"><span class="badge bg-warning text-dark">pending</span></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box"><span class="badge bg-info text-dark">approved</span><br><small>Stockist picks method</small></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box highlight"><span class="badge bg-primary">stockist_picked</span><br><small>Collected from supplier</small></div>
+      <div class="price-arrow">→</div>
+      <div class="price-box"><span class="badge bg-success">delivered</span><br><small>Stock added to distributor</small></div>
+    </div>
+
+    <h3>Stockist Actions</h3>
+    <table class="table table-bordered small">
+      <thead class="table-light">
+        <tr><th>Action</th><th>What Happens</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Approve</strong></td><td>Stockist accepts the request and selects fulfillment method (pickup / transport / courier)</td></tr>
+        <tr><td><strong>Picked from Supplier</strong></td><td>Stockist has collected the goods from the supplier</td></tr>
+        <tr><td><strong>Delivered to Distributor</strong></td><td>Goods handed to distributor. Stock batch auto-created in distributor's inventory.</td></tr>
+        <tr><td><strong>Reject</strong></td><td>Request denied (out of stock, invalid, etc.)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Fulfillment Methods</h3>
+    <ul>
+      <li>🚗 <strong>Stockist Pickup</strong> — Stockist physically goes to supplier and collects</li>
+      <li>🚛 <strong>Supplier Transport</strong> — Supplier sends via their own transport</li>
+      <li>📦 <strong>Courier</strong> — Sent via courier service</li>
+    </ul>
+
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Distributor Restock List</span>
+      <span>📸 Paste screenshot of distributor restock requests page</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 8. Own Restock -->
+  <div class="section" id="restock-own">
+    <h2>8. Stockist's Own Restock Requests</h2>
+    <p>URL: <code>/stockist/restock-requests/</code></p>
+    <p>When the stockist's own buffer stock is low, they can create restock requests to suppliers (managed via admin).</p>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Stockist Restock Requests</span>
+      <span>📸 Paste screenshot of stockist's own restock page</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 9. Inventory -->
+  <div class="section" id="inventory">
+    <h2>9. Inventory Management</h2>
+    <p>URL: <code>/stockist/inventory/</code></p>
+    <p>Track buffer stock for all approved product variants. Update quantities, filter by category/supplier, see stock value.</p>
+
+    <h3>Features</h3>
+    <ul>
+      <li>View all variants with supplier price, processing charges, and final stockist price</li>
+      <li>Edit stock quantities inline</li>
+      <li>Color-coded rows: 🔴 out of stock, 🟡 low stock (≤10), ⬜ normal</li>
+      <li>Total stock value calculated at bottom</li>
+      <li>Filter by category and supplier</li>
+    </ul>
+
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Inventory Page</span>
+      <span>📸 Paste screenshot of inventory management page</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 10. Dashboard -->
+  <div class="section page-break" id="dashboard">
+    <h2>10. Dashboard Overview</h2>
+    <p>URL: <code>/stockist/dashboard/</code></p>
+    <p>Quick stats at a glance:</p>
+    <ul>
+      <li>Total variants tracked</li>
+      <li>In-stock / low-stock counts</li>
+      <li>Pending restock requests</li>
+      <li>Pending product releases (awaiting charge confirmation)</li>
+      <li>Recent inventory updates</li>
+    </ul>
+    <div class="screenshot-box">
+      <span class="screenshot-label">Screenshot: Stockist Dashboard</span>
+      <span>📸 Paste screenshot of stockist dashboard</span>
+    </div>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 11. Business Rules -->
+  <div class="section" id="rules">
+    <h2>11. Business Rules & Restrictions</h2>
+    <table class="table table-bordered small">
+      <thead class="table-dark">
+        <tr><th>Rule</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stockist cannot set product prices</td><td>They only add processing charges on top of supplier price. The final customer price is set by the distributor.</td></tr>
+        <tr><td>Products are invisible to customers until confirmed</td><td>Even if admin approves and distributor lists, customers won't see it until stockist clicks "Confirm".</td></tr>
+        <tr><td>Exception: Distributor-Supplier products</td><td>When a distributor is also the supplier, stockist step is skipped. Product auto-confirms on admin approval.</td></tr>
+        <tr><td>Multiple charges per product</td><td>Stockist can add shipping + packing + cleaning etc. All active charges are summed.</td></tr>
+        <tr><td>Charges can be toggled</td><td>Individual charges can be activated/deactivated without deleting.</td></tr>
+        <tr><td>Stock auto-created on delivery</td><td>When stockist marks "Delivered to Distributor", a stock batch is automatically created in the distributor's inventory.</td></tr>
+        <tr><td>Fulfillment method decided by stockist</td><td>Distributors request stock but cannot choose how it arrives. Stockist decides (pickup/transport/courier).</td></tr>
+      </tbody>
+    </table>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- 12. Checklist -->
+  <div class="section" id="checklist">
+    <h2>12. Setup Checklist</h2>
+    <p>Use this checklist when onboarding a new stockist:</p>
+    <ul class="checklist">
+      <li>Admin creates stockist user account with stockist role</li>
+      <li>Admin creates Stockist profile (company name, area, phone)</li>
+      <li>Stockist logs in and goes to Processing Charges</li>
+      <li>Stockist adds charges for each approved product</li>
+      <li>Stockist clicks "Confirm" to release products to distributors</li>
+      <li>Stockist checks Inventory page and sets initial buffer stock</li>
+      <li>Stockist monitors Dashboard for pending requests</li>
+      <li>Stockist handles order pickups (Orders page)</li>
+      <li>Stockist handles distributor restock requests (Distributor Requests page)</li>
+    </ul>
+    <div class="notes-box" contenteditable="true"></div>
+  </div>
+
+  <!-- General Notes -->
+  <div class="section">
+    <h2><i class="bi bi-journal-text me-2"></i>General Notes & Changes</h2>
+    <p class="text-muted small">Use this space for any additional notes, change requests, or discussion points.</p>
+    <div class="notes-box" contenteditable="true" style="min-height: 200px;"></div>
+  </div>
+
+  <!-- Save/Load Toolbar -->
+  <div class="section no-print" style="background:#e8f5e9; border: 2px solid #2e7d32;">
+    <h2><i class="bi bi-save me-2"></i>Save Your Work</h2>
+    <p class="small text-muted mb-3">Your notes are saved in this browser. Use "Download" to get a copy you can share or open on another computer.</p>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-success px-4" onclick="saveNotes()">
+        <i class="bi bi-save me-1"></i>Save Notes
+      </button>
+      <button class="btn btn-outline-success px-4" onclick="loadNotes()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Load Saved Notes
+      </button>
+      <button class="btn btn-primary px-4" onclick="downloadDoc()">
+        <i class="bi bi-download me-1"></i>Download as HTML
+      </button>
+      <button class="btn btn-outline-danger px-3" onclick="if(confirm('Clear all notes?')){clearNotes()}">
+        <i class="bi bi-trash me-1"></i>Clear Notes
+      </button>
+    </div>
+    <div id="saveStatus" class="small mt-2"></div>
+  </div>
+
+</div>
+
+<footer class="text-center py-3 text-muted small" style="background:#1b5e20;color:rgba(255,255,255,.6)">
+  LaKrish Mart — Stockist Guide · <span id="footDate"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const d = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('docDate').textContent = d;
+  document.getElementById('footDate').textContent = d;
+
+  const STORAGE_KEY = 'stockist_guide_notes';
+
+  // Save all notes-box contents to localStorage
+  function saveNotes() {
+    const boxes = document.querySelectorAll('.notes-box');
+    const data = [];
+    boxes.forEach((box, i) => { data.push(box.innerHTML); });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    const el = document.getElementById('saveStatus');
+    el.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Saved at ' + new Date().toLocaleTimeString() + '</span>';
+    setTimeout(() => el.innerHTML = '', 3000);
+  }
+
+  // Load saved notes from localStorage
+  function loadNotes() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) { alert('No saved notes found.'); return; }
+    const data = JSON.parse(raw);
+    const boxes = document.querySelectorAll('.notes-box');
+    boxes.forEach((box, i) => { if (data[i]) box.innerHTML = data[i]; });
+    const el = document.getElementById('saveStatus');
+    el.innerHTML = '<span class="text-primary"><i class="bi bi-check-circle me-1"></i>Notes loaded.</span>';
+    setTimeout(() => el.innerHTML = '', 3000);
+  }
+
+  // Clear all notes
+  function clearNotes() {
+    document.querySelectorAll('.notes-box').forEach(box => box.innerHTML = '');
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+  // Download the entire page as a standalone HTML file with notes baked in
+  function downloadDoc() {
+    // First save current notes into the DOM
+    const clone = document.documentElement.cloneNode(true);
+    // Remove the save toolbar from the download
+    const toolbar = clone.querySelector('#saveStatus')?.closest('.section');
+    // Keep toolbar in download so recipient can also save
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], {type: 'text/html'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Stockist_Guide_' + new Date().toISOString().slice(0,10) + '.html';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Auto-save every 30 seconds
+  setInterval(saveNotes, 30000);
+
+  // Auto-load on page open
+  window.addEventListener('DOMContentLoaded', function() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        const boxes = document.querySelectorAll('.notes-box');
+        boxes.forEach((box, i) => { if (data[i]) box.innerHTML = data[i]; });
+      } catch(e) {}
+    }
+  });
+</script>
+</body>
+</html>

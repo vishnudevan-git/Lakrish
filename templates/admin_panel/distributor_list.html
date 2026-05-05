@@ -1,0 +1,122 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Distributors{% endblock %}
+{% block page_title %}Manage Distributors{% endblock %}
+{% block sidebar %}
+  {% include 'admin_panel/partials/sidebar.html' %}
+{% endblock %}
+{% block content %}
+
+<!-- Tab bar -->
+<div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+  <a href="?status=active{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-sm {% if status_filter == 'active' %}btn-success{% else %}btn-outline-success{% endif %}">
+    <i class="bi bi-check-circle me-1"></i>Active
+    <span class="badge {% if status_filter == 'active' %}bg-white text-success{% else %}bg-success{% endif %} ms-1">{{ active_count }}</span>
+  </a>
+  <a href="?status=suspended{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-sm {% if status_filter == 'suspended' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+    <i class="bi bi-slash-circle me-1"></i>Suspended
+    <span class="badge {% if status_filter == 'suspended' %}bg-white text-danger{% else %}bg-danger{% endif %} ms-1">{{ suspended_count }}</span>
+  </a>
+  <a href="?status=all{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-sm {% if status_filter == 'all' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+    <i class="bi bi-list me-1"></i>All
+  </a>
+  <div class="ms-auto flex-shrink-0">
+    <a href="{% url 'admin_panel:distributor_create' %}" class="btn btn-sm btn-success shadow-sm">
+      <i class="bi bi-plus-lg me-1"></i>Create Distributor
+    </a>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="card border-0 shadow-sm p-3 mb-3">
+  <form method="get" id="distFilterForm" class="d-flex flex-wrap gap-2 align-items-center">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    <input type="text" name="q" class="form-control form-control-sm" style="max-width:240px"
+           placeholder="Search company / area / username" value="{{ search }}"
+           onchange="document.getElementById('distFilterForm').submit()">
+    {% if search %}
+    <a href="?status={{ status_filter }}{% if sort %}&sort={{ sort }}{% endif %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    {% endif %}
+    <span class="text-muted small ms-auto">{{ distributors|length }} distributor{{ distributors|length|pluralize }}</span>
+    {% include 'partials/column_toggle.html' with table_id="distTable" count=distributors|length %}
+  </form>
+</div>
+
+<!-- Desktop table -->
+<div class="card border-0 shadow-sm d-none d-md-block">
+  <div class="table-wrap">
+    <table class="table align-middle mb-0" id="distTable">
+      <thead class="table-light">
+        <tr>
+          <th data-col="name">{% include 'partials/sort_header.html' with field="name" label="Company" current_sort=sort %}</th>
+          <th data-col="area">{% include 'partials/sort_header.html' with field="area" label="Area" current_sort=sort %}</th>
+          <th data-col="username">Username</th>
+          <th data-col="customers">{% include 'partials/sort_header.html' with field="customers" label="Customers" current_sort=sort %}</th>
+          <th data-col="orders">{% include 'partials/sort_header.html' with field="orders" label="Orders" current_sort=sort %}</th>
+          <th data-col="delivery">{% include 'partials/sort_header.html' with field="delivery" label="Delivery ₹" current_sort=sort %}</th>
+          <th data-col="status">{% include 'partials/sort_header.html' with field="status" label="Status" current_sort=sort %}</th>
+          <th data-col="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in distributors %}
+        <tr>
+          <td class="fw-semibold">
+            <a href="{% url 'admin_panel:distributor_detail' d.pk %}" class="text-decoration-none">{{ d.company_name }}</a>
+          </td>
+          <td>{{ d.area|default:"—" }}</td>
+          <td>{{ d.user.username }}</td>
+          <td>{{ d.customer_count }}</td>
+          <td>{{ d.order_count }}</td>
+          <td>₹{{ d.delivery_charge }}</td>
+          <td><span class="badge {% if d.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ d.get_status_display }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'admin_panel:distributor_toggle' d.pk %}" class="btn btn-sm {% if d.status == 'active' %}btn-warning{% else %}btn-success{% endif %}"
+                 data-confirm="{% if d.status == 'active' %}Suspend {{ d.company_name }}? {{ d.customer_count }} customer(s) will not be able to shop until reactivated.{% else %}Activate {{ d.company_name }}? Customers will be able to shop again.{% endif %}"
+                 data-confirm-title="{% if d.status == 'active' %}Suspend Distributor?{% else %}Activate Distributor?{% endif %}"
+                 data-confirm-type="{% if d.status == 'active' %}warning{% else %}success{% endif %}"
+                 data-confirm-icon="{% if d.status == 'active' %}⚠️{% else %}✅{% endif %}">
+                {% if d.status == 'active' %}Suspend{% else %}Activate{% endif %}
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No distributors found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Mobile cards -->
+<div class="d-md-none">
+  {% for d in distributors %}
+  <div class="card border-0 shadow-sm mb-2 p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="fw-semibold">
+          <a href="{% url 'admin_panel:distributor_detail' d.pk %}" class="text-decoration-none text-dark">{{ d.company_name }}</a>
+        </div>
+        <div class="text-muted small">{{ d.area|default:"—" }} · {{ d.user.username }}</div>
+        <div class="text-muted small">{{ d.customer_count }} customers · {{ d.order_count }} orders · Delivery ₹{{ d.delivery_charge }}</div>
+      </div>
+      <span class="badge {% if d.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ d.get_status_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'admin_panel:distributor_toggle' d.pk %}" class="btn btn-sm {% if d.status == 'active' %}btn-warning{% else %}btn-success{% endif %} flex-fill"
+         data-confirm="{% if d.status == 'active' %}Suspend {{ d.company_name }}?{% else %}Activate {{ d.company_name }}?{% endif %}"
+         data-confirm-title="{% if d.status == 'active' %}Suspend?{% else %}Activate?{% endif %}"
+         data-confirm-type="{% if d.status == 'active' %}warning{% else %}success{% endif %}"
+         data-confirm-icon="{% if d.status == 'active' %}⚠️{% else %}✅{% endif %}">
+        {% if d.status == 'active' %}Suspend{% else %}Activate{% endif %}
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted text-center py-4">No distributors found.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

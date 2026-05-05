@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Journey — LaKrish Mart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --green: #2e7d32; }
+    body { background: #f4f6f8; }
+    .navbar { background: var(--green) !important; }
+    .navbar-brand, .nav-link { color: #fff !important; }
+    .nav-link:hover { color: #c8e6c9 !important; }
+    .hero { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 2.8rem 1rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2rem; font-weight: 700; }
+
+    /* Step cards */
+    .step-card { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden; margin-bottom: 1rem; }
+    .step-header { padding: 1rem 1.4rem; cursor: pointer; display: flex; align-items: center; gap: 1rem; user-select: none; }
+    .step-header:hover { filter: brightness(.96); }
+    .step-num { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; color: #fff; flex-shrink: 0; }
+    .step-title { font-weight: 700; color: #fff; font-size: 1rem; }
+    .step-meta { font-size: .8rem; color: rgba(255,255,255,.8); }
+    .step-body { background: #fff; padding: 1.3rem 1.5rem; }
+    .chevron { margin-left: auto; transition: transform .25s; color: rgba(255,255,255,.8); }
+    .collapsed .chevron { transform: rotate(-90deg); }
+
+    /* Gate badges */
+    .gate { display: inline-block; background: #fff3e0; color: #e65100; border: 1.5px solid #ffb74d; border-radius: 20px; padding: .25em .8em; font-size: .78rem; font-weight: 700; }
+
+    /* Price table */
+    .price-table td, .price-table th { padding: .6rem .9rem; }
+    .price-row-total { background: #e8f5e9; font-weight: 700; }
+
+    /* Flow connector */
+    .flow-connector { text-align: center; color: #2e7d32; font-size: 1.4rem; margin: -.3rem 0; }
+
+    footer { background: var(--green); color: #c8e6c9; text-align: center; padding: 1.2rem; font-size: .85rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart Docs</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="roles.html">Roles</a></li>
+        <li class="nav-item"><a class="nav-link fw-semibold" href="product_flow.html">Product Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="order_flow.html">Order Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="price_flow.html">Price Layers</a></li>
+        <li class="nav-item"><a class="nav-link" href="restock_flow.html">Restock</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_flow.html">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><i class="bi bi-box-seam-fill me-2"></i>Product Journey</h1>
+  <p class="mt-2 opacity-75">From supplier submission to customer purchase — click each step to expand</p>
+</div>
+
+<div class="container py-5">
+
+  <!-- Legend -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <span class="badge" style="background:#3b82f6; font-size:.82rem; padding:.4em .9em">🏭 Supplier</span>
+    <span class="badge" style="background:#f59e0b; font-size:.82rem; padding:.4em .9em">🛡️ Admin</span>
+    <span class="badge" style="background:#ef4444; font-size:.82rem; padding:.4em .9em">🏪 Stockist</span>
+    <span class="badge" style="background:#10b981; font-size:.82rem; padding:.4em .9em">🚚 Distributor</span>
+    <span class="badge" style="background:#8b5cf6; font-size:.82rem; padding:.4em .9em">🛒 Customer</span>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step-card">
+    <div class="step-header" style="background:#3b82f6" data-bs-toggle="collapse" data-bs-target="#s1">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">🏭 Supplier — Add Product</div>
+        <div class="step-meta">Status: <strong>Pending</strong></div>
+      </div>
+      <i class="bi bi-chevron-down chevron fs-5"></i>
+    </div>
+    <div class="collapse show" id="s1">
+      <div class="step-body">
+        <p class="mb-2">The supplier logs in and creates a new product listing:</p>
+        <ul class="mb-3">
+          <li>Product name, description, category, images</li>
+          <li>Variants (e.g. 250g, 500g, 1kg) with individual stock quantities</li>
+          <li>Supplier price and MRP per variant</li>
+          <li>Enable loose distribution (sell by weight) if applicable</li>
+          <li>Enable "Show MRP" toggle — when enabled, the supplier's custom MRP is preserved even when prices are auto-synced from master price (MRP is only overwritten if it is lower than the calculated selling price)</li>
+        </ul>
+        <div class="alert alert-warning py-2 mb-0"><i class="bi bi-hourglass-split me-2"></i>Product status is set to <strong>Pending</strong>. Not visible to anyone until Admin approves.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-connector"><i class="bi bi-arrow-down-circle-fill"></i></div>
+
+  <!-- Gate 1 -->
+  <div class="text-center my-2"><span class="gate">🔒 Gate 1 — Admin Approval</span></div>
+
+  <!-- Step 2 -->
+  <div class="step-card">
+    <div class="step-header collapsed" style="background:#f59e0b" data-bs-toggle="collapse" data-bs-target="#s2">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">🛡️ Admin — Approve or Reject</div>
+        <div class="step-meta">Status: <strong>Approved</strong> &nbsp;|&nbsp; charges_confirmed = False (or True if supplier has own distributor store)</div>
+      </div>
+      <i class="bi bi-chevron-down chevron fs-5"></i>
+    </div>
+    <div class="collapse" id="s2">
+      <div class="step-body">
+        <p class="mb-2">Admin reviews the pending product in the admin panel:</p>
+        <ul class="mb-3">
+          <li>Reviews product details, images, pricing</li>
+          <li>Clicks <strong>Approve</strong> → status becomes <code>approved</code></li>
+          <li>Or clicks <strong>Reject</strong> → supplier is notified, product stays hidden</li>
+          <li>Or clicks <strong>Delete</strong> → soft-deletes the product (hidden but data preserved, status set to rejected)</li>
+          <li>Or clicks <strong>Restore</strong> → un-deletes a soft-deleted product (status set back to approved)</li>
+          <li>All four actions (approve, reject, delete, restore) can be applied in bulk to multiple selected products</li>
+        </ul>
+        <div class="alert alert-warning py-2 mb-2"><i class="bi bi-shop me-2"></i><strong>Supplier with own distributor store:</strong> If the supplier also has a distributor profile, <code>charges_confirmed</code> is set to <code>True</code> automatically and the product is listed <strong>only in their own store</strong>. Other distributors do <em>not</em> receive it via auto-list — admin must explicitly share it with others.</div>
+        <div class="alert alert-info py-2 mb-0"><i class="bi bi-info-circle me-2"></i>For regular suppliers (no distributor profile), the product is <strong>NOT visible to distributors yet</strong>. Stockist must confirm charges first.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-connector"><i class="bi bi-arrow-down-circle-fill"></i></div>
+
+  <!-- Gate 2 -->
+  <div class="text-center my-2"><span class="gate">🔒 Gate 2 — Stockist Confirms Charges</span></div>
+
+  <!-- Step 3 -->
+  <div class="step-card">
+    <div class="step-header collapsed" style="background:#ef4444" data-bs-toggle="collapse" data-bs-target="#s3">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">🏪 Stockist — Set Charges &amp; Release</div>
+        <div class="step-meta">charges_confirmed = <strong>True</strong></div>
+      </div>
+      <i class="bi bi-chevron-down chevron fs-5"></i>
+    </div>
+    <div class="collapse" id="s3">
+      <div class="step-body">
+        <p class="mb-2">Stockist sees the approved product and sets processing charges. Charges can be scoped at three levels:</p>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered">
+            <thead class="table-light"><tr><th>Scope</th><th>Applies To</th><th>Priority</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge bg-secondary">Global</span></td><td>All suppliers &amp; all products</td><td>Lowest</td></tr>
+              <tr><td><span class="badge bg-warning text-dark">Supplier</span></td><td>All products from a specific supplier</td><td>Medium</td></tr>
+              <tr><td><span class="badge bg-danger">Product</span></td><td>A specific product only</td><td>Highest</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mb-2 small text-muted">For each charge stage (shipping, packing, cleaning, shortage, handling), only the most specific scope wins — charges are <strong>not</strong> additive across scopes.</p>
+        <p class="mb-2">Stockist clicks <strong>"Confirm &amp; Release"</strong> → <code>charges_confirmed = True</code></p>
+        <div class="alert alert-success py-2 mb-0"><i class="bi bi-unlock-fill me-2"></i>Product is now visible in the distributor catalogue.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-connector"><i class="bi bi-arrow-down-circle-fill"></i></div>
+
+  <!-- Gate 3 -->
+  <div class="text-center my-2"><span class="gate">🔒 Gate 3 — Distributor Lists Product</span></div>
+
+  <!-- Step 4 -->
+  <div class="step-card">
+    <div class="step-header collapsed" style="background:#10b981" data-bs-toggle="collapse" data-bs-target="#s4">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">🚚 Distributor — List &amp; Set Margin</div>
+        <div class="step-meta">Product appears in distributor's shop</div>
+      </div>
+      <i class="bi bi-chevron-down chevron fs-5"></i>
+    </div>
+    <div class="collapse" id="s4">
+      <div class="step-body">
+        <p class="mb-2">Distributor sees the product in their catalogue and can:</p>
+        <ul class="mb-3">
+          <li>Manually list the product and set a selling margin</li>
+          <li>Choose margin type: <strong>% of stockist price</strong> or <strong>₹ per kg (weight-based)</strong></li>
+          <li>Or — if <code>auto_list_new_products = True</code> — product is listed automatically with default margin</li>
+        </ul>
+        <div class="alert alert-light border py-2 mb-0">
+          <strong>Margin example:</strong> Stockist price ₹100 + 20% margin = Customer price ₹120
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flow-connector"><i class="bi bi-arrow-down-circle-fill"></i></div>
+
+  <!-- Step 5 -->
+  <div class="step-card">
+    <div class="step-header collapsed" style="background:#8b5cf6" data-bs-toggle="collapse" data-bs-target="#s5">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">🛒 Customer — Sees &amp; Buys Product</div>
+        <div class="step-meta">Sees distributor's selling price</div>
+      </div>
+      <i class="bi bi-chevron-down chevron fs-5"></i>
+    </div>
+    <div class="collapse" id="s5">
+      <div class="step-body">
+        <p class="mb-2">Customer browses the distributor's shop and sees the final selling price. MRP is shown if enabled by supplier.</p>
+        <div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle-fill me-2"></i>Customer price is always ≤ MRP. If the supplier set a custom MRP (via "Show MRP"), that value is preserved as the ceiling even when prices auto-sync.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price Table -->
+  <div class="card border-0 shadow-sm mt-5 p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-layers-fill text-success me-2"></i>Price Build-Up Summary</h5>
+    <div class="table-responsive">
+      <table class="table price-table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr><th>Layer</th><th>Who Sets It</th><th>Formula</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Supplier Price</td><td><span class="badge" style="background:#3b82f6">Supplier</span></td><td>Base cost</td></tr>
+          <tr><td>+ Stockist Charges</td><td><span class="badge" style="background:#ef4444">Stockist</span></td><td>Scoped charges (global / supplier / product). Per stage, most specific scope wins. Charge types: Shipping, Packing, Cleaning, Shortage, Handling.</td></tr>
+          <tr class="price-row-total"><td>= Stockist Price</td><td colspan="2">Distributor's cost base</td></tr>
+          <tr><td>+ Distributor Margin</td><td><span class="badge" style="background:#10b981">Distributor</span></td><td>% of stockist price OR ₹/kg weight-based</td></tr>
+          <tr class="price-row-total"><td>= Customer Price</td><td colspan="2">What customer pays (must be ≤ MRP)</td></tr>
+          <tr><td>MRP (ceiling)</td><td><span class="badge" style="background:#3b82f6">Supplier</span></td><td>Maximum retail price — optional cap. Supplier-set MRP is preserved during auto-sync if higher than selling price.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  LaKrish Mart Workflow Docs &nbsp;|&nbsp; Last updated: <span id="date"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});
+  document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn => {
+    const target = document.querySelector(btn.dataset.bsTarget);
+    target.addEventListener('show.bs.collapse', () => btn.classList.remove('collapsed'));
+    target.addEventListener('hide.bs.collapse', () => btn.classList.add('collapsed'));
+  });
+</script>
+</body>
+</html>

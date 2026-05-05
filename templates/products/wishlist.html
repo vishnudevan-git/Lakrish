@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist — LaKrish Mart{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h4 class="fw-bold mb-3">❤️ My Wishlist</h4>
+  {% if products %}
+  <div class="row g-3">
+    {% for p in products %}
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm h-100">
+        {% if p.image %}<img src="{{ p.image.url }}" class="card-img-top" style="height:140px;object-fit:cover" alt="{{ p.name }}">{% endif %}
+        <div class="card-body p-2">
+          <div class="small fw-semibold">{{ p.name }}</div>
+          {% with dv=p.default_variant %}{% if dv %}
+          <div class="text-success fw-bold small">₹{{ dv.selling_price }}</div>
+          {% endif %}{% endwith %}
+          <div class="d-flex gap-1 mt-2">
+            <a href="{% url 'products:product_detail' p.pk %}" class="btn btn-outline-success btn-sm flex-fill">View</a>
+            <button class="btn btn-outline-danger btn-sm" onclick="toggleWishlist({{ p.pk }}, this)">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-heart fs-1"></i>
+    <p class="mt-2">Your wishlist is empty. <a href="{% url 'products:product_list' %}">Browse products</a></p>
+  </div>
+  {% endif %}
+</div>
+<script>
+function toggleWishlist(pk, btn) {
+  const csrf = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+  fetch(`/wishlist/toggle/${pk}/`, {method:'POST', headers:{'X-CSRFToken':csrf,'X-Requested-With':'XMLHttpRequest'}})
+    .then(r=>r.json()).then(()=>{ btn.closest('.col-6, .col-md-3').remove(); });
+}
+</script>
+{% endblock %}

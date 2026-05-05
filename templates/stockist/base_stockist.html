@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block sidebar %}
+  <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="{% url 'stockist:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+  <a class="nav-link {% block nav_orders %}{% endblock %}" href="{% url 'stockist:order_list' %}"><i class="bi bi-bag-check"></i> Orders</a>
+  <a class="nav-link {% block nav_inventory %}{% endblock %}" href="{% url 'stockist:inventory' %}"><i class="bi bi-boxes"></i> Inventory</a>
+  <a class="nav-link {% block nav_charges %}{% endblock %}" href="{% url 'stockist:processing_charges' %}"><i class="bi bi-tags"></i> Processing Charges {% if pending_release %}<span class="badge bg-warning text-dark ms-1">{{ pending_release }}</span>{% endif %}</a>
+  <a class="nav-link" href="{% url 'stockist:charges_overview' %}"><i class="bi bi-table"></i> Charges Overview</a>
+  <a class="nav-link {% block nav_restock %}{% endblock %}" href="{% url 'stockist:restock_requests' %}"><i class="bi bi-arrow-repeat"></i> Restock Requests</a>
+  <a class="nav-link {% block nav_dist_restock %}{% endblock %}" href="{% url 'stockist:distributor_restock' %}"><i class="bi bi-truck"></i> Distributor Requests</a>
+{% endblock %}

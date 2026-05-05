@@ -1,0 +1,44 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Payout History{% endblock %}
+{% block page_title %}💳 Payout History{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm stat-card p-3">
+      <div class="small text-muted">Total Earned</div>
+      <div class="fs-4 fw-bold text-success">₹{{ total_earned|floatformat:2 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm stat-card p-3">
+      <div class="small text-muted">Paid (Delivered)</div>
+      <div class="fs-4 fw-bold text-success">₹{{ paid|floatformat:2 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="card border-0 shadow-sm stat-card p-3">
+      <div class="small text-muted">Pending</div>
+      <div class="fs-4 fw-bold text-warning">₹{{ pending|floatformat:2 }}</div>
+    </div>
+  </div>
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="table-wrap">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light"><tr><th>Order</th><th>Product</th><th>Commission</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in commissions %}
+        <tr>
+          <td>#{{ c.order_item.order.id }}</td>
+          <td class="small">{{ c.order_item.product.name }}</td>
+          <td>₹{{ c.amount|floatformat:2 }}</td>
+          <td><span class="badge {% if c.order_item.order.status == 'delivered' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ c.order_item.order.get_status_display }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-3">No commission records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

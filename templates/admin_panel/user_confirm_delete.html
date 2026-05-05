@@ -1,0 +1,28 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Delete User: {{ u.username }}{% endblock %}
+{% block page_title %}Delete User{% endblock %}
+{% block sidebar %}
+  {% include 'admin_panel/partials/sidebar.html' %}
+{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4" style="max-width:460px">
+  <div class="text-danger mb-3"><i class="bi bi-exclamation-triangle-fill fs-3"></i></div>
+  <h5 class="fw-bold mb-1">Delete "{{ u.username }}"?</h5>
+  <p class="text-muted mb-1">Role: <strong>{{ u.get_role_display }}</strong></p>
+  <p class="text-muted small mb-3">
+    This will permanently delete the user and all related data:
+    {% if u.role == 'supplier' %}products, variants, commissions.
+    {% elif u.role == 'distributor' %}distributor profile, product listings, prices. Customer accounts will be unlinked.
+    {% elif u.role == 'customer' %}cart items and order history.
+    {% endif %}
+    <strong>This cannot be undone.</strong>
+  </p>
+  <form method="post" class="d-flex gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger px-4">
+      {% if hard %}Yes, Permanently Delete{% else %}Yes, Move to Deleted{% endif %}
+    </button>
+    <a href="{% url 'admin_panel:user_detail' u.pk %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

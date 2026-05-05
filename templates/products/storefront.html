@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}{{ distributor.company_name }} — Shop Online{% endblock %}
+
+{% block content %}
+<!-- Store Hero -->
+<div class="py-4 py-md-5 text-white text-center" style="background: var(--theme-color, #2e7d32);">
+  <div class="container px-3">
+    {% if distributor.logo %}
+      <img src="{{ distributor.logo.url }}" style="height:56px;width:auto;object-fit:contain;filter:brightness(0) invert(1)" alt="{{ distributor.company_name }}" class="mb-2">
+    {% endif %}
+    <h1 class="fw-bold mb-1">{{ distributor.company_name }}</h1>
+    {% if distributor.tagline %}
+      <p class="lead mb-2 opacity-75">{{ distributor.tagline }}</p>
+    {% endif %}
+    {% if distributor.area %}
+      <span class="badge bg-light text-dark"><i class="bi bi-geo-alt me-1"></i>{{ distributor.area }}</span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="container mt-4 mb-5">
+  <!-- Search + Filters -->
+  <div class="row g-2 mb-3 align-items-center">
+    <div class="col-12 col-md-5">
+      <form method="get" class="input-group input-group-sm">
+        <input type="text" name="q" class="form-control" placeholder="Search products..." value="{{ search }}">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <button class="btn btn-success" type="submit"><i class="bi bi-search"></i></button>
+      </form>
+    </div>
+    <div class="col-auto">
+      <select onchange="location.href='?sort='+this.value{% if selected_category %}+'&category={{ selected_category }}'{% endif %}{% if search %}+'&q={{ search }}'{% endif %}" class="form-select form-select-sm" style="width:auto">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low → High</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High → Low</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'products:distributor_storefront' invite_code %}" class="btn btn-sm {% if not selected_category %}btn-success{% else %}btn-outline-secondary{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="{% url 'products:distributor_storefront' invite_code %}?category={{ cat.slug }}" class="btn btn-sm {% if selected_category == cat.slug %}btn-success{% else %}btn-outline-secondary{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  <!-- Product Grid -->
+  <div class="row g-3">
+    {% for product in products %}
+    <div class="col-6 col-sm-4 col-md-3">
+      <a href="{% url 'products:product_detail' product.pk %}" class="text-decoration-none">
+        <div class="card border-0 shadow-sm h-100 overflow-hidden">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" style="height:160px;object-fit:cover" alt="{{ product.name }}">
+          {% else %}
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height:160px">
+              <i class="bi bi-box-seam fs-1 text-muted"></i>
+            </div>
+          {% endif %}
+          <div class="card-body p-2">
+            <div class="fw-semibold text-dark small mb-1 text-truncate">{{ product.name }}</div>
+            {% if product.default_var %}
+              <div class="d-flex align-items-center gap-1">
+                <span class="fw-bold text-success small">₹{{ product.display_price }}</span>
+                {% if product.has_discount %}
+                  <span class="text-muted text-decoration-line-through" style="font-size:.7rem">₹{{ product.display_mrp }}</span>
+                {% endif %}
+              </div>
+              <div class="text-muted" style="font-size:.7rem">{{ product.display_label }}</div>
+            {% endif %}
+            {% if product.rating %}
+              <div class="mt-1">
+                <span class="badge bg-warning text-dark" style="font-size:.65rem">⭐ {{ product.rating }}</span>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">
+      <i class="bi bi-shop fs-1 d-block mb-2"></i>
+      <p>No products available in this store yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4">
+    <ul class="pagination pagination-sm justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search %}&q={{ search }}{% endif %}&sort={{ sort }}">‹</a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search %}&q={{ search }}{% endif %}&sort={{ sort }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search %}&q={{ search }}{% endif %}&sort={{ sort }}">›</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <!-- CTA -->
+  <div class="text-center mt-4 py-3">
+    <p class="text-muted small mb-2">Want to order? Register or login to place orders.</p>
+    <a href="{% url 'accounts:register' %}?ref={{ invite_code }}" class="btn btn-success px-4 me-2">
+      <i class="bi bi-person-plus me-1"></i>Register
+    </a>
+    <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary px-4">
+      <i class="bi bi-box-arrow-in-right me-1"></i>Login
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Manage Categories{% endblock %}
+{% block sidebar %}
+  {% include 'admin_panel/partials/sidebar.html' %}
+{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 mb-3">
+      <h6>Add Category</h6>
+      <form method="post" action="{% url 'admin_panel:category_add' %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <input type="text" name="name" class="form-control" placeholder="Category Name" required>
+        </div>
+        <div class="mb-2">
+          <input type="text" name="slug" class="form-control" placeholder="slug (e.g. dry-fruits)" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Add</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm">
+      <table class="table mb-0">
+        <thead class="table-light"><tr><th>Name</th><th>Slug</th><th>Products</th><th></th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+          <tr>
+            <td>{{ cat.name }}</td>
+            <td><code>{{ cat.slug }}</code></td>
+            <td>{{ cat.products.count }}</td>
+            <td>
+              {% if cat.products.count == 0 %}
+              <form method="post" action="{% url 'admin_panel:category_delete' cat.pk %}" class="d-inline"
+                    data-confirm="Delete category '{{ cat.name }}'? This cannot be undone."
+                    data-confirm-title="Delete Category?"
+                    data-confirm-type="danger">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+              {% else %}
+              <span class="text-muted small">Has products</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No categories yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

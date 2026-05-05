@@ -1,0 +1,29 @@
+/* LaKrish Mart Global Styles */
+:root { 
+  --green: #2e7d32; 
+  --light-green: #e8f5e9; 
+}
+
+body { font-size: 15px; }
+
+.navbar-brand { font-weight: 700; color: var(--green) !important; font-size: 1.35rem; }
+.btn-green { background: var(--green); color: #fff; border: none; }
+.btn-green:hover { background: #1b5e20; color: #fff; }
+.badge-cart { background: #ff6f00; font-size: .65rem; }
+
+footer { background: #1b5e20; color: #fff; }
+
+/* Product cards */
+.product-card { transition: box-shadow .2s, transform .2s; }
+.product-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.12); transform: translateY(-2px); }
+
+/* Responsive tables — horizontal scroll on small screens */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Touch-friendly buttons */
+@media (max-width: 575.98px) {
+  .btn { min-height: 40px; }
+  .navbar-brand { font-size: 1.15rem; }
+  h1, .display-5 { font-size: 1.75rem; }
+  .product-card .card-img-top { height: 140px !important; }
+}

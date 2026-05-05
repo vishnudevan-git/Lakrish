@@ -1,0 +1,85 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Create User{% endblock %}
+{% block page_title %}Create User{% endblock %}
+{% block sidebar %}
+  {% include 'admin_panel/partials/sidebar.html' %}
+{% endblock %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <div class="row g-3">
+    <!-- Account fields -->
+    <div class="col-12 col-md-8 mx-auto">
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-semibold mb-3">Account Details</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Username <span class="text-danger">*</span></label>
+            <input type="text" name="username" class="form-control" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Password <span class="text-danger">*</span></label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">First Name</label>
+            <input type="text" name="first_name" class="form-control">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Last Name</label>
+            <input type="text" name="last_name" class="form-control">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="text" name="phone" class="form-control">
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Roles <span class="text-danger">*</span> (multi-role access)</label>
+          <div class="d-flex flex-wrap gap-3 mt-1">
+            {% for val, label in role_choices %}
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="roles" value="{{ val }}" id="role_{{ val }}" {% if val == 'customer' %}checked{% endif %}>
+              <label class="form-check-label" for="role_{{ val }}">{{ label }}</label>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="form-text">Check all roles this user should have access to. The first checked role becomes the primary.</div>
+        </div>
+        
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" name="is_active" value="1" id="isActive" checked>
+          <label class="form-check-label" for="isActive">Account Active</label>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Linked Distributor (Optional) <span class="text-muted">(Only applies if Customer role is selected)</span></label>
+          <select name="distributor_id" class="form-select">
+            <option value="">— None —</option>
+            {% for d in distributors %}
+            <option value="{{ d.pk }}">{{ d.company_name }} ({{ d.area }})</option>
+            {% endfor %}
+          </select>
+          <div class="form-text">Assign a distributor so this customer can browse and order products.</div>
+        </div>
+      </div>
+
+      <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-success px-4">Create User</button>
+        <a href="{% url 'admin_panel:user_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/username_validation.js"></script>
+{% endblock %}

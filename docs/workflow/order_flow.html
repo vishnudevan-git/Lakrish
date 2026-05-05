@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Flow — LaKrish Mart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --green: #2e7d32; }
+    body { background: #f4f6f8; }
+    .navbar { background: var(--green) !important; }
+    .navbar-brand, .nav-link { color: #fff !important; }
+    .nav-link:hover { color: #c8e6c9 !important; }
+    .hero { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 2.8rem 1rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2rem; font-weight: 700; }
+
+    /* Path cards */
+    .path-card { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden; }
+    .path-header { padding: 1rem 1.4rem; cursor: pointer; display: flex; align-items: center; gap: 1rem; user-select: none; }
+    .path-header:hover { filter: brightness(.96); }
+    .path-title { font-weight: 700; color: #fff; font-size: 1.05rem; }
+    .path-meta { font-size: .8rem; color: rgba(255,255,255,.8); }
+    .path-body { background: #fff; padding: 1.3rem 1.5rem; }
+    .chevron { margin-left: auto; transition: transform .25s; color: rgba(255,255,255,.8); }
+    .collapsed .chevron { transform: rotate(-90deg); }
+
+    /* Status badges */
+    .status { display: inline-block; border-radius: 20px; padding: .25em .85em; font-size: .78rem; font-weight: 700; }
+    .s-pending    { background: #fff3e0; color: #e65100; border: 1.5px solid #ffb74d; }
+    .s-confirmed  { background: #e3f2fd; color: #1565c0; border: 1.5px solid #90caf9; }
+    .s-picked     { background: #fce4ec; color: #880e4f; border: 1.5px solid #f48fb1; }
+    .s-at-dist    { background: #e8f5e9; color: #1b5e20; border: 1.5px solid #a5d6a7; }
+    .s-ofd        { background: #e0f7fa; color: #006064; border: 1.5px solid #80deea; }
+    .s-delivered  { background: #f3e5f5; color: #4a148c; border: 1.5px solid #ce93d8; }
+    .s-cancelled  { background: #ffebee; color: #b71c1c; border: 1.5px solid #ef9a9a; }
+
+    /* Flow steps */
+    .flow-step { display: flex; align-items: flex-start; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #f0f0f0; }
+    .flow-step:last-child { border-bottom: none; }
+    .flow-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0; margin-top: .1rem; }
+    .flow-text { flex: 1; }
+    .flow-text strong { font-size: .9rem; }
+    .flow-text p { font-size: .83rem; color: #555; margin: .2rem 0 0; }
+
+    /* Distributor action table */
+    .action-table td, .action-table th { padding: .6rem .9rem; vertical-align: middle; }
+
+    footer { background: var(--green); color: #c8e6c9; text-align: center; padding: 1.2rem; font-size: .85rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart Docs</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="roles.html">Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="product_flow.html">Product Flow</a></li>
+        <li class="nav-item"><a class="nav-link fw-semibold" href="order_flow.html">Order Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="price_flow.html">Price Layers</a></li>
+        <li class="nav-item"><a class="nav-link" href="restock_flow.html">Restock</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_flow.html">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><i class="bi bi-cart-check-fill me-2"></i>Order Flow</h1>
+  <p class="mt-2 opacity-75">Two paths, one goal — click each path to expand</p>
+</div>
+
+<div class="container py-5">
+
+  <!-- Status legend -->
+  <div class="card border-0 shadow-sm p-3 mb-4">
+    <h6 class="fw-bold mb-2">Order Status Progression</h6>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <span class="status s-pending">pending</span>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <span class="status s-confirmed">confirmed</span>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <span class="status s-picked">stockist_picked</span>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <span class="status s-at-dist">at_distributor</span>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <span class="status s-ofd">out_for_delivery</span>
+      <i class="bi bi-arrow-right text-muted"></i>
+      <span class="status s-delivered">delivered</span>
+      <span class="ms-2 text-muted small">or</span>
+      <span class="status s-cancelled ms-1">cancelled</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Path A -->
+    <div class="col-12">
+      <div class="path-card">
+        <div class="path-header" style="background:#10b981" data-bs-toggle="collapse" data-bs-target="#pathA">
+          <i class="bi bi-lightning-charge-fill text-white fs-4"></i>
+          <div>
+            <div class="path-title">Path A — From Distributor Stock (Fast)</div>
+            <div class="path-meta">Stock available at distributor → direct delivery</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse show" id="pathA">
+          <div class="path-body">
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#8b5cf6; color:#fff">🛒</div>
+              <div class="flow-text">
+                <strong>Customer places order</strong>
+                <p>Checkout triggers stock check at distributor level.</p>
+              </div>
+              <span class="status s-pending">pending</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#10b981; color:#fff">✓</div>
+              <div class="flow-text">
+                <strong>Stock available at distributor</strong>
+                <p>System finds sufficient stock. Order is confirmed automatically. Stock consumed FIFO (oldest batch first).</p>
+              </div>
+              <span class="status s-at-dist">at_distributor</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#10b981; color:#fff">🚚</div>
+              <div class="flow-text">
+                <strong>Distributor marks Out for Delivery</strong>
+                <p>Distributor picks up and dispatches the order.</p>
+              </div>
+              <span class="status s-ofd">out_for_delivery</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#4a148c; color:#fff">✅</div>
+              <div class="flow-text">
+                <strong>Distributor marks Delivered</strong>
+                <p>Order complete. Reward points credited to customer if applicable.</p>
+              </div>
+              <span class="status s-delivered">delivered</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Path B -->
+    <div class="col-12">
+      <div class="path-card">
+        <div class="path-header collapsed" style="background:#3b82f6" data-bs-toggle="collapse" data-bs-target="#pathB">
+          <i class="bi bi-truck text-white fs-4"></i>
+          <div>
+            <div class="path-title">Path B — From Supplier via Stockist</div>
+            <div class="path-meta">No distributor stock → stockist picks from supplier</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="pathB">
+          <div class="path-body">
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#8b5cf6; color:#fff">🛒</div>
+              <div class="flow-text">
+                <strong>Customer places order</strong>
+                <p>Checkout triggers stock check — distributor has no stock.</p>
+              </div>
+              <span class="status s-pending">pending</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#1565c0; color:#fff">📋</div>
+              <div class="flow-text">
+                <strong>Distributor confirms order</strong>
+                <p>Distributor reviews and confirms. Order enters the stockist queue.</p>
+              </div>
+              <span class="status s-confirmed">confirmed</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#ef4444; color:#fff">🏪</div>
+              <div class="flow-text">
+                <strong>Stockist picks from supplier</strong>
+                <p>Stockist sees the order, collects items from supplier warehouse.</p>
+              </div>
+              <span class="status s-picked">stockist_picked</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#10b981; color:#fff">📦</div>
+              <div class="flow-text">
+                <strong>Stockist delivers to distributor</strong>
+                <p>New stock batch created at distributor. Order status updates automatically.</p>
+              </div>
+              <span class="status s-at-dist">at_distributor</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#10b981; color:#fff">🚚</div>
+              <div class="flow-text">
+                <strong>Distributor marks Out for Delivery</strong>
+              </div>
+              <span class="status s-ofd">out_for_delivery</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#4a148c; color:#fff">✅</div>
+              <div class="flow-text">
+                <strong>Distributor marks Delivered</strong>
+              </div>
+              <span class="status s-delivered">delivered</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partial Shipment -->
+    <div class="col-12">
+      <div class="path-card">
+        <div class="path-header collapsed" style="background:#6d4c41" data-bs-toggle="collapse" data-bs-target="#pathC">
+          <i class="bi bi-box-arrow-in-right text-white fs-4"></i>
+          <div>
+            <div class="path-title">Partial Shipment</div>
+            <div class="path-meta">allow_partial_shipment = True → split fulfillment</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="pathC">
+          <div class="path-body">
+            <p class="mb-3">When <code>allow_partial_shipment = True</code> and distributor has only partial stock:</p>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#10b981; color:#fff">📦</div>
+              <div class="flow-text">
+                <strong>Available items ship immediately</strong>
+                <p>In-stock items are dispatched right away.</p>
+              </div>
+              <span class="status s-ofd">shipped</span>
+            </div>
+            <div class="flow-step">
+              <div class="flow-dot" style="background:#e65100; color:#fff">⏳</div>
+              <div class="flow-text">
+                <strong>Remaining items back-ordered</strong>
+                <p>Out-of-stock items follow Path B (via stockist) and are delivered separately.</p>
+              </div>
+              <span class="status s-confirmed">back-ordered</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Delivery Zones -->
+  <div class="card border-0 shadow-sm mt-5 p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill me-2" style="color:#10b981"></i>Delivery Zones &amp; Charges</h5>
+    <p class="small mb-3">Distributors can define <strong>delivery zones</strong> with different charges. Each customer is assigned to a zone; if no zone is assigned, the distributor's default delivery charge applies.</p>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small">
+        <thead class="table-dark">
+          <tr><th>Model</th><th>Purpose</th><th>Key Fields</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>DeliveryZone</code></td>
+            <td>Defines a zone with its own delivery charge and free-delivery threshold</td>
+            <td><code>name</code>, <code>delivery_charge</code>, <code>free_delivery_above</code>, <code>pincodes</code>, <code>is_active</code></td>
+          </tr>
+          <tr>
+            <td><code>CustomerZone</code></td>
+            <td>Assigns a customer to a specific zone under a distributor</td>
+            <td><code>customer</code>, <code>distributor</code>, <code>zone</code> (unique per customer+distributor)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-2 p-3" style="background:#e8f5e9; border-radius:10px; border-left:4px solid #10b981;">
+      <p class="small mb-1"><strong>Free delivery rule:</strong> If <code>free_delivery_above &gt; 0</code> and the order total exceeds that amount, delivery is free for that zone.</p>
+      <p class="small mb-0"><strong>Fallback:</strong> Customers not assigned to any zone use the distributor's default delivery charge.</p>
+    </div>
+  </div>
+
+  <!-- Checkout Safety -->
+  <div class="card border-0 shadow-sm mt-4 p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock-fill text-danger me-2"></i>Checkout Safety (Transaction &amp; Locking)</h5>
+    <div class="p-3 mb-3" style="background:#e8f5e9; border-radius:10px; border-left:4px solid #2e7d32;">
+      <p class="small mb-2"><strong>All checkout operations are wrapped in <code>transaction.atomic()</code></strong> — if any step fails, the entire order rolls back. No partial orders, no orphaned stock deductions.</p>
+      <p class="small mb-0"><strong>Row-level locking (<code>select_for_update()</code>)</strong> prevents two concurrent checkouts from overselling the same stock:</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle small">
+        <thead class="table-dark">
+          <tr><th>What is locked</th><th>Why</th><th>Model</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ProductVariant</code> row</td><td>Prevents two orders deducting the same variant stock simultaneously</td><td><code>products.ProductVariant</code></td></tr>
+          <tr><td><code>Product.master_stock_grams</code></td><td>Prevents double-deduction of bulk weight stock</td><td><code>products.Product</code></td></tr>
+          <tr><td><code>DistributorStock</code> + batches</td><td>FIFO batch consumption is atomic — no batch can be consumed twice</td><td><code>distributors.DistributorStock</code></td></tr>
+          <tr><td><code>DistributorLooseStock</code></td><td>Loose/bulk gram deduction is locked per row</td><td><code>distributors.DistributorLooseStock</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle me-1"></i>If stock is insufficient at order time, a <code>ValueError</code> is raised, the transaction rolls back, and the customer sees a friendly error message.</p>
+  </div>
+
+  <!-- Distributor action table -->
+  <div class="card border-0 shadow-sm mt-4 p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-hand-index-fill text-success me-2"></i>Distributor Actions by Status</h5>
+    <div class="table-responsive">
+      <table class="table action-table table-bordered align-middle">
+        <thead class="table-dark">
+          <tr><th>Order Status</th><th>Available Action</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="status s-pending">pending</span></td>
+            <td><span class="badge bg-success">Confirm Order</span></td>
+            <td class="text-muted small">Cannot cancel at this stage</td>
+          </tr>
+          <tr>
+            <td><span class="status s-confirmed">confirmed</span></td>
+            <td><span class="badge bg-danger">Cancel Order</span></td>
+            <td class="text-muted small">Waiting for stockist — only cancellation allowed</td>
+          </tr>
+          <tr>
+            <td><span class="status s-at-dist">at_distributor</span></td>
+            <td><span class="badge bg-info text-dark">Mark Out for Delivery</span></td>
+            <td class="text-muted small">Stock is at distributor, ready to dispatch</td>
+          </tr>
+          <tr>
+            <td><span class="status s-ofd">out_for_delivery</span></td>
+            <td><span class="badge" style="background:#8b5cf6">Mark as Delivered</span></td>
+            <td class="text-muted small">Completes the order, credits reward points</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="mt-3 p-3" style="background:#fff8e1; border-radius:10px; border-left:4px solid #f59e0b;">
+      <strong class="small"><i class="bi bi-shield-lock-fill me-1" style="color:#f59e0b"></i>Admin Override</strong>
+      <p class="small text-muted mb-0 mt-1">Admin can update any order's status to any valid value from the order detail page. This is intended for exceptional cases — normal flow is handled by distributors.</p>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  LaKrish Mart Workflow Docs &nbsp;|&nbsp; Last updated: <span id="date"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});
+  document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn => {
+    const target = document.querySelector(btn.dataset.bsTarget);
+    target.addEventListener('show.bs.collapse', () => btn.classList.remove('collapsed'));
+    target.addEventListener('hide.bs.collapse', () => btn.classList.add('collapsed'));
+  });
+</script>
+</body>
+</html>

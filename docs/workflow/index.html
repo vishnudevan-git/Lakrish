@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaKrish Mart — Workflow Docs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --green: #2e7d32; --green-light: #e8f5e9; }
+    body { background: #f4f6f8; }
+    .navbar { background: var(--green) !important; }
+    .navbar-brand, .nav-link { color: #fff !important; }
+    .nav-link:hover { color: #c8e6c9 !important; }
+    .hero { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 3.5rem 1rem 2.5rem; text-align: center; }
+    .hero h1 { font-size: 2.2rem; font-weight: 700; }
+    .hero p { opacity: .88; font-size: 1.05rem; }
+    .card { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); transition: transform .18s, box-shadow .18s; cursor: pointer; text-decoration: none; color: inherit; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.13); }
+    .card-icon { font-size: 2.4rem; }
+    .badge-role { font-size: .72rem; padding: .3em .7em; border-radius: 20px; }
+    footer { background: var(--green); color: #c8e6c9; text-align: center; padding: 1.2rem; font-size: .85rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart Docs</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="roles.html">Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="product_flow.html">Product Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="order_flow.html">Order Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="price_flow.html">Price Layers</a></li>
+        <li class="nav-item"><a class="nav-link" href="restock_flow.html">Restock</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_flow.html">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart</h1>
+  <p class="mt-2">Interactive Workflow Documentation — click any section to explore</p>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="product_flow.html" class="card d-block p-4 h-100">
+        <div class="card-icon text-success mb-3"><i class="bi bi-box-seam-fill"></i></div>
+        <h5 class="fw-bold">Product Journey</h5>
+        <p class="text-muted small mb-3">From supplier submission to customer purchase — 5 approval gates explained step by step.</p>
+        <span class="badge" style="background:#2e7d32">product_flow.html</span>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="order_flow.html" class="card d-block p-4 h-100">
+        <div class="card-icon mb-3" style="color:#1565c0"><i class="bi bi-cart-check-fill"></i></div>
+        <h5 class="fw-bold">Order Flow</h5>
+        <p class="text-muted small mb-3">Two order paths (from distributor stock vs. via stockist), status progression, and partial shipments.</p>
+        <span class="badge bg-primary">order_flow.html</span>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="roles.html" class="card d-block p-4 h-100">
+        <div class="card-icon mb-3" style="color:#f59e0b"><i class="bi bi-people-fill"></i></div>
+        <h5 class="fw-bold">All Roles &amp; Permissions</h5>
+        <p class="text-muted small mb-3">Admin, Supplier, Stockist, Distributor, Customer — capabilities and restrictions for each role.</p>
+        <span class="badge" style="background:#f59e0b">roles.html</span>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="price_flow.html" class="card d-block p-4 h-100">
+        <div class="card-icon mb-3" style="color:#6d4c41"><i class="bi bi-layers-fill"></i></div>
+        <h5 class="fw-bold">Price Layers</h5>
+        <p class="text-muted small mb-3">Interactive price calculator — supplier price → stockist charges → distributor margin → customer price.</p>
+        <span class="badge bg-secondary">price_flow.html</span>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="restock_flow.html" class="card d-block p-4 h-100">
+        <div class="card-icon mb-3" style="color:#00838f"><i class="bi bi-arrow-repeat"></i></div>
+        <h5 class="fw-bold">Restock Flow</h5>
+        <p class="text-muted small mb-3">Distributor restock requests, supplier dispatch, stockist delivery, and loose stock management.</p>
+        <span class="badge" style="background:#00838f">restock_flow.html</span>
+      </a>
+    </div>
+
+    <div class="col-sm-6 col-lg-4">
+      <a href="admin_flow.html" class="card d-block p-4 h-100">
+        <div class="card-icon mb-3" style="color:#c62828"><i class="bi bi-shield-lock-fill"></i></div>
+        <h5 class="fw-bold">Admin Actions</h5>
+        <p class="text-muted small mb-3">What the admin can and cannot do — approvals, user management, impersonation, and strict boundaries.</p>
+        <span class="badge bg-danger">admin_flow.html</span>
+      </a>
+    </div>
+
+  </div>
+
+  <div class="mt-5 p-4 rounded-3" style="background:#fff3e0; border-left: 5px solid #e65100;">
+    <h6 class="fw-bold mb-2" style="color:#e65100"><i class="bi bi-shield-check me-2"></i>Security &amp; Reliability (April 2026)</h6>
+    <ul class="small text-muted mb-0">
+      <li>Checkout wrapped in <code>transaction.atomic()</code> — partial failures roll back cleanly</li>
+      <li>Row-level locking (<code>select_for_update</code>) on all stock deduction paths</li>
+      <li>POST-only enforcement on all state-changing endpoints (cart, role switch, address delete)</li>
+      <li>Soft-deleted / inactive users blocked at login</li>
+      <li>Production security headers (HSTS, SSL, secure cookies) when <code>DEBUG=False</code></li>
+      <li>Cloud-ready: <code>DATABASE_URL</code>, WhiteNoise, Gunicorn, Procfile</li>
+    </ul>
+  </div>
+
+  <div class="mt-4 p-4 rounded-3" style="background:#e8f5e9; border-left: 5px solid #2e7d32;">
+    <h6 class="fw-bold text-success mb-2"><i class="bi bi-info-circle-fill me-2"></i>Role Color Legend</h6>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+      <span class="badge" style="background:#f59e0b; font-size:.85rem; padding:.45em .9em">Admin</span>
+      <span class="badge" style="background:#3b82f6; font-size:.85rem; padding:.45em .9em">Supplier</span>
+      <span class="badge" style="background:#ef4444; font-size:.85rem; padding:.45em .9em">Stockist</span>
+      <span class="badge" style="background:#10b981; font-size:.85rem; padding:.45em .9em">Distributor</span>
+      <span class="badge" style="background:#8b5cf6; font-size:.85rem; padding:.45em .9em">Customer</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  LaKrish Mart Workflow Docs &nbsp;|&nbsp; Last updated: <span id="date"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>document.getElementById('date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});</script>
+</body>
+</html>

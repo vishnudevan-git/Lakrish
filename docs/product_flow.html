@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Flow — LaKrish Mart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #1a202c; }
+
+  header {
+    background: linear-gradient(135deg, #2e7d32, #1b5e20);
+    color: white; padding: 2rem; text-align: center;
+  }
+  header h1 { font-size: 1.8rem; margin-bottom: .4rem; }
+  header p { opacity: .85; font-size: .95rem; }
+
+  .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+  /* Legend */
+  .legend {
+    display: flex; flex-wrap: wrap; gap: .75rem;
+    background: white; border-radius: 12px;
+    padding: 1rem 1.5rem; margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }
+  .legend-item { display: flex; align-items: center; gap: .4rem; font-size: .82rem; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Flow */
+  .flow { display: flex; flex-direction: column; gap: 0; }
+
+  .stage {
+    display: flex; align-items: stretch; gap: 0;
+    cursor: pointer; position: relative;
+  }
+
+  .stage-left {
+    width: 130px; flex-shrink: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: .75rem .5rem; gap: .3rem;
+  }
+  .actor-badge {
+    font-size: .7rem; font-weight: 700; letter-spacing: .05em;
+    padding: .25rem .6rem; border-radius: 20px; text-align: center;
+    white-space: nowrap;
+  }
+
+  .stage-body {
+    flex: 1; background: white; border-radius: 12px;
+    margin: .3rem 0; padding: 1rem 1.25rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    border-left: 5px solid #ccc;
+    transition: box-shadow .2s, transform .1s;
+    position: relative;
+  }
+  .stage-body:hover { box-shadow: 0 6px 20px rgba(0,0,0,.13); transform: translateX(3px); }
+
+  .stage-body h3 { font-size: 1rem; margin-bottom: .3rem; }
+  .stage-body .desc { font-size: .85rem; color: #555; line-height: 1.5; }
+
+  .stage-body .tags {
+    display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem;
+  }
+  .tag {
+    font-size: .72rem; padding: .2rem .55rem; border-radius: 20px;
+    font-weight: 600; letter-spacing: .03em;
+  }
+
+  /* Detail panel */
+  .detail {
+    display: none; background: #f8fafc;
+    border-radius: 0 0 12px 12px;
+    border: 1px solid #e2e8f0; border-top: none;
+    padding: 1rem 1.25rem; margin-top: -4px;
+    margin-left: 130px; margin-bottom: .3rem;
+    font-size: .84rem; line-height: 1.6;
+  }
+  .detail.open { display: block; }
+  .detail ul { padding-left: 1.2rem; }
+  .detail li { margin-bottom: .3rem; }
+  .detail .price-table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+  .detail .price-table th, .detail .price-table td {
+    border: 1px solid #e2e8f0; padding: .4rem .7rem; font-size: .8rem; text-align: left;
+  }
+  .detail .price-table th { background: #f1f5f9; font-weight: 600; }
+
+  /* Arrow connector */
+  .connector {
+    display: flex; align-items: center; justify-content: center;
+    height: 28px; margin-left: 130px;
+    color: #94a3b8; font-size: 1.3rem;
+  }
+
+  /* Approval badge */
+  .approval {
+    display: inline-flex; align-items: center; gap: .3rem;
+    background: #fef3c7; color: #92400e;
+    border: 1px solid #fcd34d; border-radius: 8px;
+    padding: .3rem .7rem; font-size: .78rem; font-weight: 600;
+    margin-top: .5rem;
+  }
+
+  /* Colors per actor */
+  .supplier   { border-left-color: #3b82f6; }
+  .admin      { border-left-color: #f59e0b; }
+  .distributor{ border-left-color: #10b981; }
+  .customer   { border-left-color: #8b5cf6; }
+  .stockist   { border-left-color: #ef4444; }
+  .system     { border-left-color: #6b7280; }
+
+  .badge-supplier    { background: #dbeafe; color: #1d4ed8; }
+  .badge-admin       { background: #fef3c7; color: #92400e; }
+  .badge-distributor { background: #d1fae5; color: #065f46; }
+  .badge-customer    { background: #ede9fe; color: #5b21b6; }
+  .badge-stockist    { background: #fee2e2; color: #991b1b; }
+  .badge-system      { background: #f1f5f9; color: #475569; }
+
+  .tag-approval  { background: #fef3c7; color: #92400e; }
+  .tag-price     { background: #d1fae5; color: #065f46; }
+  .tag-auto      { background: #f1f5f9; color: #475569; }
+  .tag-visible   { background: #ede9fe; color: #5b21b6; }
+
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #e2e8f0; color: #475569;
+    font-size: .75rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .toggle-hint { font-size: .72rem; color: #94a3b8; margin-top: .4rem; }
+
+  @media(max-width:600px) {
+    .stage-left { width: 80px; }
+    .detail { margin-left: 80px; }
+    .connector { margin-left: 80px; }
+    .actor-badge { font-size: .62rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 LaKrish Mart — Product Journey</h1>
+  <p>From supplier listing to customer purchase — every step, every approval, every price</p>
+</header>
+
+<div class="container">
+
+  <!-- Legend -->
+  <div class="legend">
+    <strong style="margin-right:.5rem">Actors:</strong>
+    <div class="legend-item"><div class="dot" style="background:#3b82f6"></div> Supplier</div>
+    <div class="legend-item"><div class="dot" style="background:#f59e0b"></div> Admin</div>
+    <div class="legend-item"><div class="dot" style="background:#10b981"></div> Distributor</div>
+    <div class="legend-item"><div class="dot" style="background:#ef4444"></div> Stockist</div>
+    <div class="legend-item"><div class="dot" style="background:#8b5cf6"></div> Customer</div>
+    <div class="legend-item"><div class="dot" style="background:#6b7280"></div> System</div>
+    <span style="margin-left:auto;font-size:.8rem;color:#94a3b8">Click any step to expand details</span>
+  </div>
+
+  <div class="flow">
+
+    <!-- Step 1 -->
+    <div class="stage" onclick="toggle(1)">
+      <div class="stage-left">
+        <div class="step-num">1</div>
+        <div class="actor-badge badge-supplier">Supplier</div>
+      </div>
+      <div class="stage-body supplier">
+        <h3>📦 Supplier Adds Product</h3>
+        <div class="desc">Supplier logs into their portal and creates a product with variants, stock, and base price.</div>
+        <div class="tags">
+          <span class="tag tag-price">Sets: Supplier Price (₹)</span>
+          <span class="tag tag-price">Sets: MRP (optional)</span>
+          <span class="tag tag-auto">Auto: SKU generated</span>
+          <span class="tag tag-auto">Status: Pending ⏳</span>
+        </div>
+        <div class="toggle-hint">▼ Click for details</div>
+      </div>
+    </div>
+    <div class="detail" id="d1">
+      <ul>
+        <li><strong>Product fields:</strong> Name, Category, Description, Image, Variants (label, size, price, stock)</li>
+        <li><strong>Pricing modes:</strong> Auto (master stock in grams → price per gram × variant size) or Manual per variant</li>
+        <li><strong>Allow Loose Distribution:</strong> Supplier can enable this so distributors can buy/sell by weight</li>
+        <li><strong>Show MRP:</strong> If enabled, MRP strikethrough shown to customers; distributor cannot exceed MRP</li>
+        <li>Product status is set to <strong>Pending</strong> — not visible to anyone yet</li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 2 -->
+    <div class="stage" onclick="toggle(2)">
+      <div class="stage-left">
+        <div class="step-num">2</div>
+        <div class="actor-badge badge-admin">Admin</div>
+      </div>
+      <div class="stage-body admin">
+        <h3>✅ Admin Reviews & Approves Product</h3>
+        <div class="desc">Admin reviews the product in the Admin Panel and approves or rejects it.</div>
+        <div class="tags">
+          <span class="tag tag-approval">Approval Required</span>
+          <span class="tag tag-auto">Status: Approved ✓</span>
+        </div>
+        <div class="approval">⚠️ Gate 1 — Product not visible until Admin approves</div>
+      </div>
+    </div>
+    <div class="detail" id="d2">
+      <ul>
+        <li>Admin sees all pending products at <strong>Admin Panel → Products</strong></li>
+        <li>Can Approve → product becomes visible to distributors</li>
+        <li>Can Reject → product stays hidden, supplier notified</li>
+        <li>Admin also sets <strong>Commission Rules</strong> per supplier or product (% or fixed ₹)</li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 3 -->
+    <div class="stage" onclick="toggle(3)">
+      <div class="stage-left">
+        <div class="step-num">3</div>
+        <div class="actor-badge badge-distributor">Distributor</div>
+      </div>
+      <div class="stage-body distributor">
+        <h3>🏪 Distributor Lists Product & Sets Selling Price</h3>
+        <div class="desc">Distributor sees all approved products in their Product Catalogue and chooses which to list for their customers.</div>
+        <div class="tags">
+          <span class="tag tag-approval">Approval Required (List toggle)</span>
+          <span class="tag tag-price">Sets: Selling Price (₹) to customer</span>
+          <span class="tag tag-price">Sets: Margin Mode (% or ₹/kg)</span>
+          <span class="tag tag-visible">Now visible to their customers ✓</span>
+        </div>
+        <div class="approval">⚠️ Gate 2 — Product not visible to customers until Distributor lists it</div>
+      </div>
+    </div>
+    <div class="detail" id="d3">
+      <ul>
+        <li><strong>Margin modes:</strong>
+          <ul>
+            <li><em>% of price</em> — e.g. 10% on top of supplier price</li>
+            <li><em>₹ per unit weight</em> — e.g. ₹10/kg rate: 250g→+₹5, 500g→+₹5, 1kg→+₹10, 5kg→+₹50</li>
+          </ul>
+        </li>
+        <li><strong>Auto-list:</strong> Distributor can enable auto-listing in Settings — new approved products are instantly listed using their default margin rule</li>
+        <li><strong>Global Pricing:</strong> Apply one margin mode/value to ALL products at once (with 2 confirmation prompts)</li>
+        <li><strong>MRP cap:</strong> Distributor's selling price cannot exceed the MRP set by supplier</li>
+        <li><strong>Floor:</strong> Selling price cannot go below supplier price</li>
+        <li>Distributor can also <strong>Download as Excel</strong>, edit prices offline, and <strong>Upload Excel</strong> back</li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 5 -->
+    <div class="stage" onclick="toggle(5)">
+      <div class="stage-left">
+        <div class="step-num">5</div>
+        <div class="actor-badge badge-customer">Customer</div>
+      </div>
+      <div class="stage-body customer">
+        <h3>🛒 Customer Browses & Orders</h3>
+        <div class="desc">Customer sees the product at the distributor's selling price, selects a variant, adds to cart, and places an order.</div>
+        <div class="tags">
+          <span class="tag tag-visible">Sees: Distributor's selling price</span>
+          <span class="tag tag-auto">Pays: Distributor price + delivery charge</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="d5">
+      <ul>
+        <li>Customer is linked to a specific distributor via invite code or link</li>
+        <li>Prices shown are the <strong>distributor's selling price</strong> (not supplier price)</li>
+        <li>At checkout: selects address, payment method (COD / UPI)</li>
+        <li>Can redeem reward points (if distributor has enabled rewards) for up to X% of order value</li>
+        <li>Order is created with status <strong>Pending</strong></li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 6 -->
+    <div class="stage" onclick="toggle(6)">
+      <div class="stage-left">
+        <div class="step-num">6</div>
+        <div class="actor-badge badge-distributor">Distributor</div>
+      </div>
+      <div class="stage-body distributor">
+        <h3>📋 Distributor Confirms Order</h3>
+        <div class="desc">Distributor sees the new order and confirms it. System checks if stock is available in distributor's own inventory.</div>
+        <div class="tags">
+          <span class="tag tag-auto">If in stock → skips to delivery</span>
+          <span class="tag tag-auto">If not in stock → goes to stockist</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="d6">
+      <ul>
+        <li><strong>From distributor stock:</strong> Order status → <em>At Distributor</em> immediately (skips supplier pickup)</li>
+        <li><strong>From supplier:</strong> Order status → <em>Confirmed</em> → stockist picks up</li>
+        <li><strong>Partial shipment:</strong> If enabled, available items ship immediately; rest are back-ordered</li>
+        <li>Distributor sees their margin per item and total margin on the order</li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 7 (conditional) -->
+    <div class="stage" onclick="toggle(7)">
+      <div class="stage-left">
+        <div class="step-num">7</div>
+        <div class="actor-badge badge-stockist">Stockist</div>
+      </div>
+      <div class="stage-body stockist">
+        <h3>🚚 Stockist Picks from Supplier & Delivers to Distributor</h3>
+        <div class="desc">If stock needs to come from supplier, stockist collects it and delivers to the distributor's location.</div>
+        <div class="tags">
+          <span class="tag tag-auto">Status: Stockist Picked → At Distributor</span>
+          <span class="tag tag-auto">Auto: Distributor stock updated with new batch</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="d7">
+      <ul>
+        <li>Stockist sees confirmed orders at <strong>Stockist Portal → Orders</strong></li>
+        <li>Clicks <strong>Pick from Supplier</strong> → status becomes <em>Stockist Picked</em></li>
+        <li>Clicks <strong>Deliver to Distributor</strong> → status becomes <em>At Distributor</em></li>
+        <li>A new <strong>stock batch</strong> is created at the order's admin price (for FIFO tracking)</li>
+        <li>For <strong>restock requests</strong> (distributor ordered extra stock): stockist sees them under <em>Distributor Requests</em></li>
+        <li>Fulfillment methods: Stockist pickup / Supplier transport / Supplier courier</li>
+      </ul>
+    </div>
+    <div class="connector">↓</div>
+
+    <!-- Step 8 -->
+    <div class="stage" onclick="toggle(8)">
+      <div class="stage-left">
+        <div class="step-num">8</div>
+        <div class="actor-badge badge-distributor">Distributor</div>
+      </div>
+      <div class="stage-body distributor">
+        <h3>🏠 Distributor Delivers to Customer</h3>
+        <div class="desc">Distributor marks the order as Out for Delivery, then Delivered once the customer receives it.</div>
+        <div class="tags">
+          <span class="tag tag-auto">Status: Out for Delivery → Delivered</span>
+          <span class="tag tag-auto">Payment: Marked as Paid</span>
+          <span class="tag tag-price">Reward points auto-earned by customer</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="d8">
+      <ul>
+        <li>On delivery: payment status → <strong>Paid</strong></li>
+        <li>If rewards enabled: customer auto-earns points = <em>earn_percent % of distributor's margin</em></li>
+        <li>Distributor can also manually give extra reward points from their margin</li>
+        <li>Distributor sees their total margin on the order</li>
+        <li>Stock is consumed FIFO (oldest batch first) from distributor's inventory</li>
+      </ul>
+    </div>
+
+  </div><!-- end flow -->
+
+  <!-- Price Summary Box -->
+  <div style="background:white;border-radius:12px;padding:1.5rem;margin-top:2rem;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+    <h2 style="font-size:1.1rem;margin-bottom:1rem">💰 Price Layers Summary</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:.85rem">
+      <thead>
+        <tr style="background:#f8fafc">
+          <th style="padding:.6rem .8rem;border:1px solid #e2e8f0;text-align:left">Price Layer</th>
+          <th style="padding:.6rem .8rem;border:1px solid #e2e8f0;text-align:left">Set By</th>
+          <th style="padding:.6rem .8rem;border:1px solid #e2e8f0;text-align:left">Who Pays It</th>
+          <th style="padding:.6rem .8rem;border:1px solid #e2e8f0;text-align:left">Example (1kg)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0"><strong>Supplier Price</strong></td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Supplier</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Distributor pays supplier (via stockist)</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">₹200</td>
+        </tr>
+        <tr style="background:#f0fdf4">
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0"><strong>Distributor Selling Price</strong></td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Distributor</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Customer pays distributor</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">₹220 (+₹20 distributor margin)</td>
+        </tr>
+        <tr style="background:#faf5ff">
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0"><strong>MRP</strong></td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Supplier (optional)</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">Max cap — distributor cannot exceed</td>
+          <td style="padding:.6rem .8rem;border:1px solid #e2e8f0">₹250 (ceiling)</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:.75rem;font-size:.82rem;color:#555">
+      <strong>Note:</strong> Admin has no financial involvement. Admin only approves/rejects products. No admin margin, no admin price layer.
+    </div>
+  </div>
+
+  <!-- Approval Gates Summary -->
+  <div style="background:white;border-radius:12px;padding:1.5rem;margin-top:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+    <h2 style="font-size:1.1rem;margin-bottom:1rem">🔐 Approval Gates</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem">
+      <div style="flex:1;min-width:220px;background:#fef3c7;border-radius:10px;padding:1rem;border-left:4px solid #f59e0b">
+        <div style="font-weight:700;margin-bottom:.4rem">Gate 1 — Admin</div>
+        <div style="font-size:.85rem">Product must be <strong>Approved</strong> by Admin before any distributor can see or list it. Admin only approves/rejects — no pricing involvement.</div>
+      </div>
+      <div style="flex:1;min-width:220px;background:#d1fae5;border-radius:10px;padding:1rem;border-left:4px solid #10b981">
+        <div style="font-weight:700;margin-bottom:.4rem">Gate 2 — Distributor</div>
+        <div style="font-size:.85rem">Product must be <strong>Listed</strong> by the Distributor before their customers can see or buy it.</div>
+      </div>
+      <div style="flex:1;min-width:220px;background:#ede9fe;border-radius:10px;padding:1rem;border-left:4px solid #8b5cf6">
+        <div style="font-weight:700;margin-bottom:.4rem">Gate 3 — Supplier (optional)</div>
+        <div style="font-size:.85rem"><strong>Allow Loose Distribution</strong> must be enabled by supplier for distributors to buy/sell by weight.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:#94a3b8;font-size:.8rem;margin:2rem 0">
+    LaKrish Mart — Product Flow Documentation
+  </div>
+
+</div>
+
+<script>
+function toggle(n) {
+  const el = document.getElementById('d' + n);
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,472 @@
+{% extends 'distributors/base_dist.html' %}
+{% block title %}Product Catalogue{% endblock %}
+{% block page_title %}Product Catalogue{% endblock %}
+{% block nav_products %}active{% endblock %}
+{% block content %}
+
+<!-- Filter bar -->
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  <a href="?{% if supplier_filter %}supplier={{ supplier_filter }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}status=" 
+     class="btn btn-sm {% if not status_filter %}btn-success{% else %}btn-outline-secondary{% endif %}">
+    All <span class="badge bg-secondary ms-1">{{ products_data|length }}</span>
+  </a>
+  <a href="?{% if supplier_filter %}supplier={{ supplier_filter }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}status=listed" 
+     class="btn btn-sm {% if status_filter == 'listed' %}btn-success{% else %}btn-outline-success{% endif %}">
+    Listed <span class="badge bg-success ms-1">{{ listed_count }}</span>
+  </a>
+  <a href="?{% if supplier_filter %}supplier={{ supplier_filter }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}status=unlisted" 
+     class="btn btn-sm {% if status_filter == 'unlisted' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+    Not Listed <span class="badge bg-secondary ms-1">{{ unlisted_count }}</span>
+  </a>
+  <a href="?{% if supplier_filter %}supplier={{ supplier_filter }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}status=global_price" 
+     class="btn btn-sm {% if status_filter == 'global_price' %}btn-warning text-dark{% else %}btn-outline-warning{% endif %}">
+    Global Price <span class="badge bg-warning text-dark ms-1">{{ global_price_count }}</span>
+  </a>
+  <a href="?{% if supplier_filter %}supplier={{ supplier_filter }}&{% endif %}{% if category_filter %}category={{ category_filter }}&{% endif %}status=manual_price" 
+     class="btn btn-sm {% if status_filter == 'manual_price' %}btn-info text-dark{% else %}btn-outline-info{% endif %}">
+    Manual Price <span class="badge bg-info text-dark ms-1">{{ manual_price_count }}</span>
+  </a>
+
+  <form method="get" class="d-flex gap-2 align-items-center ms-auto">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <select name="category" class="form-select form-select-sm" style="max-width:160px" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+        <option value="{{ c.pk }}" {% if category_filter == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="supplier" class="form-select form-select-sm" style="max-width:180px" onchange="this.form.submit()">
+      <option value="">All Suppliers</option>
+      {% for s in suppliers %}
+        <option value="{{ s.pk }}" {% if supplier_filter == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.company_name }}</option>
+      {% endfor %}
+    </select>
+    {% if supplier_filter or category_filter %}
+      <a href="?{% if status_filter %}status={{ status_filter }}{% endif %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<p class="text-muted small mb-3">
+  Admin price = what you pay admin. Your price = what your customers pay.
+  <strong>Selling price cannot exceed MRP.</strong>
+</p>
+
+<!-- Global Pricing Panel (collapsible) -->
+<div class="card border-0 shadow-sm border-start border-warning border-4 p-3 mb-3">
+  <div class="d-flex align-items-center gap-2" style="cursor:pointer" onclick="toggleGlobalPricing()">
+    <i class="bi bi-sliders text-warning fs-5"></i>
+    <span class="fw-semibold">Global Pricing</span>
+    <span class="badge bg-warning text-dark">Applies to ALL products</span>
+    <span class="ms-auto">
+      <i class="bi bi-chevron-down" id="globalPricingChevron"></i>
+    </span>
+    <div class="form-check form-switch mb-0 ms-2" onclick="event.stopPropagation()">
+      <input class="form-check-input" type="checkbox" id="globalPricingToggle" onchange="toggleGlobalPricing()" checked>
+    </div>
+  </div>
+  <div id="globalPricingBody" class="mt-2">
+  <p class="text-muted small mb-2">Set margin by product unit type. Only filled rows are applied. Per-product overrides can still be set below.</p>
+  <form method="post" action="{% url 'distributors:apply_global_pricing' %}" id="globalPricingForm">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-2" style="max-width:700px">
+        <thead>
+          <tr class="small text-muted">
+            <th>Unit Type</th>
+            <th>Margin Mode</th>
+            <th>Margin Value</th>
+            <th>Current</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge bg-secondary">⚖️ Weight (kg/g)</span></td>
+            <td>
+              <select name="mode_weight" class="form-select form-select-sm" style="width:140px">
+                <option value="percent" {% if global_pricing.weight.mode == 'percent' %}selected{% endif %}>% of price</option>
+                <option value="per_unit" {% if global_pricing.weight.mode == 'per_unit' %}selected{% endif %}>₹ per kg</option>
+              </select>
+            </td>
+            <td><input type="number" name="value_weight" class="form-control form-control-sm" style="width:100px" step="0.5" min="0" placeholder="e.g. 10" value="{{ global_pricing.weight.value|default:'' }}"></td>
+            <td>
+              {% if global_pricing.weight %}
+                <span class="badge bg-light text-dark border">{{ global_pricing.weight.value }}{% if global_pricing.weight.mode == 'percent' %}%{% else %} ₹/kg{% endif %}</span>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge bg-info text-dark">💧 Volume (l/ml)</span></td>
+            <td>
+              <select name="mode_volume" class="form-select form-select-sm" style="width:140px">
+                <option value="percent" {% if global_pricing.volume.mode == 'percent' %}selected{% endif %}>% of price</option>
+                <option value="per_unit" {% if global_pricing.volume.mode == 'per_unit' %}selected{% endif %}>₹ per litre</option>
+              </select>
+            </td>
+            <td><input type="number" name="value_volume" class="form-control form-control-sm" style="width:100px" step="0.5" min="0" placeholder="e.g. 10" value="{{ global_pricing.volume.value|default:'' }}"></td>
+            <td>
+              {% if global_pricing.volume %}
+                <span class="badge bg-light text-dark border">{{ global_pricing.volume.value }}{% if global_pricing.volume.mode == 'percent' %}%{% else %} ₹/l{% endif %}</span>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge bg-success">📦 Pieces (qty)</span></td>
+            <td>
+              <select name="mode_pieces" class="form-select form-select-sm" style="width:140px">
+                <option value="percent" {% if global_pricing.pieces.mode == 'percent' %}selected{% endif %}>% of price</option>
+                <option value="per_unit" {% if global_pricing.pieces.mode == 'per_unit' %}selected{% endif %}>₹ per piece</option>
+              </select>
+            </td>
+            <td><input type="number" name="value_pieces" class="form-control form-control-sm" style="width:100px" step="0.5" min="0" placeholder="e.g. 5" value="{{ global_pricing.pieces.value|default:'' }}"></td>
+            <td>
+              {% if global_pricing.pieces %}
+                <span class="badge bg-light text-dark border">{{ global_pricing.pieces.value }}{% if global_pricing.pieces.mode == 'percent' %}%{% else %} ₹/pc{% endif %}</span>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button type="submit" class="btn btn-warning px-4 fw-semibold" onclick="return confirm('This will recalculate prices for ALL products of the selected types. Continue?')">
+      <i class="bi bi-lightning-fill me-1"></i>Apply to All
+    </button>
+  </form>
+  </div><!-- end globalPricingBody -->
+</div>
+
+<!-- Bulk Excel export / import -->
+<div class="d-flex gap-2 align-items-center mb-3 flex-wrap">
+  <a href="{% url 'distributors:catalogue_export' %}" class="btn btn-outline-success btn-sm">
+    <i class="bi bi-file-earmark-excel me-1"></i>Download as Excel
+  </a>
+  <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">
+    <i class="bi bi-upload me-1"></i>Upload Excel
+  </button>
+  <span class="text-muted small">Edit prices, margin mode and listed status offline, then upload.</span>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'distributors:catalogue_import' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h6 class="modal-title"><i class="bi bi-upload me-1"></i>Upload Catalogue Excel</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted mb-3">
+            Upload the Excel file you downloaded and edited. Only <strong>Your Price</strong>,
+            <strong>Margin Mode</strong>, <strong>Margin Value</strong> and <strong>Listed</strong>
+            columns are applied. Do not change product_id or variant_id columns.
+          </p>
+          <input type="file" name="catalogue_file" class="form-control" accept=".xlsx" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-circle me-1"></i>Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% for group in grouped_products %}
+<div class="mb-4">
+  <div class="row g-3">
+    {% for pd in group %}
+    {% with p=pd.product dp=pd.dp %}
+    <div class="{% if group|length > 1 %}col-12 col-md-6{% else %}col-12{% endif %}">
+      {% with has_stale=pd.variants|dictsort:"price_stale" %}
+      <div class="card border-0 shadow-sm h-100 {% if pd.is_listed %}border border-success{% endif %}">
+        {% for vd in pd.variants %}{% if vd.price_stale %}
+        <div class="alert alert-warning py-1 px-3 mb-0 small rounded-0">
+          <i class="bi bi-exclamation-triangle me-1"></i>
+          Supplier changed price on one or more variants. Review and save to update.
+        </div>
+        {% endif %}{% endfor %}
+
+        <!-- Card header: product info + controls -->
+        <div class="card-header bg-white">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <!-- Product name + supplier -->
+            <div class="d-flex align-items-center gap-2">
+              {% if p.image %}<img src="{{ p.image.url }}" style="height:36px;width:36px;object-fit:cover;border-radius:6px">{% endif %}
+              <div>
+                <div class="fw-semibold">{{ p.name }}
+                  {% if pd.charges_pending %}
+                    <span class="badge bg-warning text-dark ms-1" style="font-size:.65rem">⏳ Pending Stockist Charges</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted small">{{ p.category.name }} · <strong class="text-success">{{ p.supplier.company_name }}</strong></div>
+              </div>
+            </div>
+
+            {% if pd.charges_pending %}
+            <!-- Charges not confirmed — show read-only notice -->
+            <span class="text-muted small"><i class="bi bi-lock me-1"></i>Pricing locked until stockist confirms charges</span>
+            {% else %}
+            <!-- List toggle + Save -->
+            <form method="post" action="{% url 'distributors:save_product_listing' p.pk %}"
+                  id="form-{{ p.pk }}" class="d-flex align-items-center gap-2 flex-wrap">
+              {% csrf_token %}
+
+              <!-- List toggle -->
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" name="is_listed" value="1"
+                       id="listed-{{ p.pk }}" {% if pd.is_listed %}checked{% endif %}>
+                <label class="form-check-label small" for="listed-{{ p.pk }}">List</label>
+              </div>
+
+              <!-- Margin mode selector -->
+              <select name="margin_mode" class="form-select form-select-sm margin-mode-select"
+                      style="width:130px" data-product="{{ p.pk }}"
+                      id="mode-{{ p.pk }}">
+                <option value="percent" {% if not dp or dp.margin_mode == 'percent' %}selected{% endif %}>% of price</option>
+                <option value="per_unit" {% if dp and dp.margin_mode == 'per_unit' %}selected{% endif %}>₹ per unit wt</option>
+              </select>
+
+              <!-- Margin value -->
+              <div class="d-flex align-items-center gap-1">
+                <span class="small text-muted margin-label-{{ p.pk }}">
+                  {% if dp and dp.margin_mode == 'per_unit' %}₹/unit:{% else %}Margin %:{% endif %}
+                </span>
+                <input type="number" name="margin_percent" step="0.5" min="0"
+                       value="{{ dp.margin_percent|default_if_none:'' }}"
+                       placeholder="{{ dist.default_margin_percent }}"
+                       class="form-control form-control-sm margin-pct-input" style="width:70px"
+                       data-product="{{ p.pk }}">
+              </div>
+
+              <button type="submit" class="btn btn-success btn-sm px-2">Save</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Variant price table -->
+        <div class="card-body p-0">
+          <div class="table-wrap">
+            <table class="table align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>Variant</th>
+                  <th>Supplier ₹</th>
+                  <th>Charges</th>
+                  <th>Stockist Price ₹</th>
+                  <th>MRP</th>
+                  <th>Your Price</th>
+                  <th>Margin</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for vd in pd.variants %}
+                {% with v=vd.variant dvp=vd.dvp %}
+                <tr>
+                  <td><span class="badge bg-secondary">{{ v.label }}</span></td>
+                  <td class="text-muted">₹{{ vd.supplier_price }}</td>
+                  <td class="small">
+                    {% if vd.charges_breakdown %}
+                      {% for c in vd.charges_breakdown %}
+                        <div class="text-muted" style="font-size:.72rem">
+                          {{ c.stage }}: +₹{{ c.amount }}
+                        </div>
+                      {% endfor %}
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td class="fw-semibold text-primary">₹{{ vd.stockist_price }}</td>
+                  <td>
+                    {% if p.show_mrp and v.mrp %}
+                      <span class="badge bg-warning text-dark">₹{{ v.mrp }}</span>
+                    {% else %}
+                      <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <input type="number" name="selling_price_{{ v.pk }}" step="0.01" min="0"
+                           value="{{ vd.selling_price }}" form="form-{{ p.pk }}"
+                           class="form-control form-control-sm dist-price" style="width:85px"
+                           data-admin="{{ vd.stockist_price }}"
+                           data-vid="{{ v.pk }}"
+                           data-product="{{ p.pk }}"
+                           data-variant-label="{{ v.label }}"
+                           data-unit-grams="{{ v.unit_grams }}"
+                           {% if p.show_mrp and v.mrp %}
+                             data-mrp="{{ v.mrp }}"
+                             max="{{ v.mrp }}"
+                           {% endif %}
+                           {% if pd.charges_pending %}readonly disabled{% endif %}>
+                    {% if p.show_mrp and v.mrp %}
+                    <div class="text-muted" style="font-size:0.7rem">max ₹{{ v.mrp }}</div>
+                    {% endif %}
+                    <input type="hidden" name="base_price_{{ v.pk }}" value="{{ vd.stockist_price }}" form="form-{{ p.pk }}">
+                  </td>
+                  <td class="fw-semibold text-success" id="margin-{{ v.pk }}">
+                    {% if dvp %}
+                      ₹{{ dvp.distributor_margin|floatformat:2 }}
+                    {% else %}
+                      —
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endwith %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="p-2 text-end">
+            {% if pd.is_listed %}
+              <span class="text-success small"><i class="bi bi-check-circle-fill"></i> Listed</span>
+            {% else %}
+              <span class="text-muted small"><i class="bi bi-dash-circle"></i> Not listed</span>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+      {% endwith %}
+    </div>
+    {% endwith %}
+    {% endfor %}
+  </div>
+</div>
+{% empty %}
+<p class="text-muted text-center py-5">No approved products available yet.</p>
+{% endfor %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Parse variant label like "250g", "1kg", "500ml" → weight in kg (or 1 if unparseable)
+function parseWeightKg(label) {
+  const m = label.trim().toLowerCase().match(/^([\d.]+)\s*(kg|g|ml|l)?$/);
+  if (!m) return 1;
+  const num = parseFloat(m[1]);
+  const unit = m[2] || 'g';
+  if (unit === 'kg' || unit === 'l') return num;
+  return num / 1000; // g or ml → kg
+}
+
+// Calculate markup based on rate and weight
+function calcMarkup(rate, weightKg) {
+  if (weightKg < 1) return rate / 2;    // half rate for anything under 1kg
+  return rate * weightKg;               // rate × weight for 1kg+
+}
+
+// Update margin display when selling price is edited manually
+function updateMarginDisplay(input) {
+  const admin = parseFloat(input.dataset.admin) || 0;
+  const sell  = parseFloat(input.value) || 0;
+  const mrp   = parseFloat(input.dataset.mrp) || null;
+  const margin = sell - admin;
+  const el = document.getElementById('margin-' + input.dataset.vid);
+  if (el) {
+    el.textContent = '₹' + margin.toFixed(2);
+    el.className = 'fw-semibold ' + (margin >= 0 ? 'text-success' : 'text-danger');
+  }
+  if (mrp && sell > mrp) {
+    input.classList.add('is-invalid');
+  } else {
+    input.classList.remove('is-invalid');
+  }
+}
+
+document.querySelectorAll('.dist-price').forEach(input => {
+  input.addEventListener('input', function() { updateMarginDisplay(this); });
+});
+
+// Update label when mode changes
+document.querySelectorAll('.margin-mode-select').forEach(sel => {
+  sel.addEventListener('change', function() {
+    const pk = this.dataset.product;
+    const label = document.querySelector('.margin-label-' + pk);
+    if (label) label.textContent = this.value === 'per_unit' ? '₹/unit:' : 'Margin %:';
+    // Recalculate prices with new mode
+    applyMargin(pk);
+  });
+});
+
+// Apply margin to all variant prices for a product
+function applyMargin(productPk) {
+  const modeEl = document.getElementById('mode-' + productPk);
+  const pctInput = document.querySelector(`.margin-pct-input[data-product="${productPk}"]`);
+  if (!modeEl || !pctInput) return;
+  const mode = modeEl.value;
+  const val = parseFloat(pctInput.value);
+  if (isNaN(val)) return;
+
+  document.querySelectorAll(`.dist-price[data-product="${productPk}"]`).forEach(priceInput => {
+    const admin = parseFloat(priceInput.dataset.admin) || 0;
+    const mrp   = parseFloat(priceInput.dataset.mrp) || null;
+    const label = priceInput.dataset.variantLabel || '';
+    let newSell;
+
+    if (mode === 'per_unit') {
+      const weightKg = parseWeightKg(label);
+      const markup   = calcMarkup(val, weightKg);
+      newSell = admin + markup;
+    } else {
+      // % of admin price
+      newSell = admin * (1 + val / 100);
+    }
+
+    if (mrp && newSell > mrp) newSell = mrp;
+    if (newSell < admin) newSell = admin;
+
+    priceInput.value = newSell.toFixed(2);
+    updateMarginDisplay(priceInput);
+  });
+}
+
+// Live update when margin % input changes
+document.querySelectorAll('.margin-pct-input').forEach(pctInput => {
+  pctInput.addEventListener('input', function() {
+    applyMargin(this.dataset.product);
+  });
+});
+
+// Global pricing panel — update label when mode changes
+document.getElementById('globalMode').addEventListener('change', function() {
+  document.getElementById('globalValueLabel').textContent =
+    this.value === 'per_unit' ? '₹/unit rate' : 'Margin %';
+});
+
+// Global pricing is now handled by the inline form with confirm()
+
+// Toggle Global Pricing panel
+function toggleGlobalPricing() {
+  const body = document.getElementById('globalPricingBody');
+  const chevron = document.getElementById('globalPricingChevron');
+  const toggle = document.getElementById('globalPricingToggle');
+  const isVisible = body.style.display !== 'none';
+  body.style.display = isVisible ? 'none' : 'block';
+  chevron.className = isVisible ? 'bi bi-chevron-right' : 'bi bi-chevron-down';
+  toggle.checked = !isVisible;
+  localStorage.setItem('globalPricingOpen', !isVisible);
+}
+
+// Restore toggle state from localStorage
+document.addEventListener('DOMContentLoaded', function() {
+  const saved = localStorage.getItem('globalPricingOpen');
+  if (saved === 'false') {
+    const body = document.getElementById('globalPricingBody');
+    const chevron = document.getElementById('globalPricingChevron');
+    const toggle = document.getElementById('globalPricingToggle');
+    if (body) body.style.display = 'none';
+    if (chevron) chevron.className = 'bi bi-chevron-right';
+    if (toggle) toggle.checked = false;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Actions — LaKrish Mart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --green: #2e7d32; }
+    body { background: #f4f6f8; }
+    .navbar { background: var(--green) !important; }
+    .navbar-brand, .nav-link { color: #fff !important; }
+    .nav-link:hover { color: #c8e6c9 !important; }
+    .hero { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; padding: 2.8rem 1rem 2rem; text-align: center; }
+    .hero h1 { font-size: 2rem; font-weight: 700; }
+
+    /* Action cards */
+    .action-card { border: none; border-radius: 14px; box-shadow: 0 2px 12px rgba(0,0,0,.08); overflow: hidden; }
+    .action-header { padding: 1rem 1.4rem; cursor: pointer; display: flex; align-items: center; gap: 1rem; user-select: none; }
+    .action-header:hover { filter: brightness(.96); }
+    .action-title { font-weight: 700; color: #fff; font-size: 1.05rem; }
+    .action-meta { font-size: .8rem; color: rgba(255,255,255,.85); }
+    .action-body { background: #fff; padding: 1.3rem 1.5rem; }
+    .chevron { margin-left: auto; transition: transform .25s; color: rgba(255,255,255,.8); }
+    .collapsed .chevron { transform: rotate(-90deg); }
+
+    /* Feature items */
+    .feat-item { display: flex; align-items: flex-start; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid #f0f0f0; }
+    .feat-item:last-child { border-bottom: none; }
+    .feat-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .05rem; }
+    .feat-text strong { font-size: .9rem; display: block; }
+    .feat-text span { font-size: .82rem; color: #666; }
+
+    /* Cannot box */
+    .cannot-box { background: #ffebee; border-radius: 12px; border-left: 5px solid #c62828; padding: 1.3rem 1.5rem; }
+    .cannot-item { display: flex; align-items: flex-start; gap: .75rem; padding: .5rem 0; border-bottom: 1px solid #ffcdd2; }
+    .cannot-item:last-child { border-bottom: none; }
+
+    /* Principle box */
+    .principle-box { background: #fff8e1; border-radius: 12px; border-left: 5px solid #f59e0b; padding: 1.3rem 1.5rem; }
+
+    footer { background: var(--green); color: #c8e6c9; text-align: center; padding: 1.2rem; font-size: .85rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html"><i class="bi bi-diagram-3-fill me-2"></i>LaKrish Mart Docs</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="roles.html">Roles</a></li>
+        <li class="nav-item"><a class="nav-link" href="product_flow.html">Product Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="order_flow.html">Order Flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="price_flow.html">Price Layers</a></li>
+        <li class="nav-item"><a class="nav-link" href="restock_flow.html">Restock</a></li>
+        <li class="nav-item"><a class="nav-link fw-semibold" href="admin_flow.html">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1><i class="bi bi-shield-lock-fill me-2"></i>Admin Actions</h1>
+  <p class="mt-2" style="opacity:.88">Platform manager — approvals, users, oversight. No financial involvement.</p>
+</div>
+
+<div class="container py-5">
+
+  <!-- Principle -->
+  <div class="principle-box mb-4">
+    <h6 class="fw-bold mb-1"><i class="bi bi-lightbulb-fill me-2" style="color:#f59e0b"></i>Core Admin Principle</h6>
+    <p class="mb-0 small">The admin is a <strong>platform manager</strong>. Admin controls who can sell, what gets listed, and platform-wide financial rules (commission rates). Admin never sets product prices, distributor margins, or handles order fulfillment. The financial chain stays clean: Supplier → Stockist → Distributor → Customer. The distributor's cost base (<code>base_price</code>) is auto-calculated from stockist pricing — admin never sets it directly.</p>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Can Do sections -->
+    <div class="col-12 col-lg-6">
+
+      <div class="action-card mb-3">
+        <div class="action-header" style="background:#2e7d32" data-bs-toggle="collapse" data-bs-target="#a-products">
+          <i class="bi bi-box-seam-fill text-white fs-4"></i>
+          <div>
+            <div class="action-title">Product Approvals</div>
+            <div class="action-meta">Review and approve/reject supplier submissions</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse show" id="a-products">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">✅</span>
+              <div class="feat-text"><strong>Approve Products</strong><span>Sets status to approved. If the supplier has their own distributor profile, <code>charges_confirmed</code> is set automatically and the product is listed only in that supplier's own store — other distributors are not auto-listed. For regular suppliers, the product enters the stockist queue for charge confirmation.</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">❌</span>
+              <div class="feat-text"><strong>Reject Products</strong><span>Product stays hidden, supplier is notified with reason</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">👁️</span>
+              <div class="feat-text"><strong>View All Products</strong><span>See all products across all suppliers with full details</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🗑️</span>
+              <div class="feat-text"><strong>Delete Products (Soft Delete)</strong><span>Remove a product from the catalogue via soft delete — product is hidden but data is preserved; status is set to rejected</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">♻️</span>
+              <div class="feat-text"><strong>Restore Deleted Products</strong><span>Bulk-restore soft-deleted products — clears the deleted flag and sets status back to approved</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">☑️</span>
+              <div class="feat-text"><strong>Bulk Product Actions</strong><span>Select multiple products and approve, reject, delete, or restore them in one action</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#1565c0" data-bs-toggle="collapse" data-bs-target="#a-users">
+          <i class="bi bi-people-fill text-white fs-4"></i>
+          <div>
+            <div class="action-title">User Management</div>
+            <div class="action-meta">Create and manage all roles</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-users">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">➕</span>
+              <div class="feat-text"><strong>Create Users</strong><span>Create accounts for any role: supplier, stockist, distributor, customer</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">✏️</span>
+              <div class="feat-text"><strong>Edit Users</strong><span>Update user details, change roles, reset passwords</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🚫</span>
+              <div class="feat-text"><strong>Deactivate Users</strong><span>Soft-delete users (is_deleted flag) without losing data</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔁</span>
+              <div class="feat-text"><strong>Suspend / Reactivate Distributors</strong><span>Toggle a distributor's status between active and suspended. On suspension, the system shows a contextual warning with the number of affected customers who will lose shopping access and any pending orders that need attention. On reactivation, a success message confirms customers can shop again.</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🏢</span>
+              <div class="feat-text"><strong>Create Distributors &amp; Stockists</strong><span>Set up new distributor/stockist accounts with their service areas, logo, tagline, and theme color. When a distributor profile is created, the system auto-adds both the distributor and customer roles, and links the user's customer account to their own distributor profile (so they can shop from their own store)</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔍</span>
+              <div class="feat-text"><strong>Search Stockists</strong><span>Filter the stockist list by company name or username; combine with status filter (active/suspended/all) for precise results</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">👥</span>
+              <div class="feat-text"><strong>Customer-Specific View</strong><span>Dedicated customer list with search, filter by deleted/unlinked status, and quick distributor assignment</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔗</span>
+              <div class="feat-text"><strong>Assign Distributors to Customers</strong><span>Link customers to distributors directly from the customer list; view unlinked customers count. If a user holds both customer and distributor roles, the system auto-links them to their own distributor profile (the dropdown is bypassed)</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔁</span>
+              <div class="feat-text"><strong>Bulk Restore Deleted Users</strong><span>Select multiple soft-deleted accounts and restore them all at once; superuser accounts are excluded</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🗑️</span>
+              <div class="feat-text"><strong>Bulk Hard-Delete Users</strong><span>Permanently remove multiple deleted accounts in one action; irreversible and superuser-safe</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#6d4c41" data-bs-toggle="collapse" data-bs-target="#a-cats">
+          <i class="bi bi-tags-fill text-white fs-4"></i>
+          <div>
+            <div class="action-title">Categories &amp; Taxonomy</div>
+            <div class="action-meta">Manage product taxonomy</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-cats">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">📂</span>
+              <div class="feat-text"><strong>Manage Categories</strong><span>Create, edit, delete product categories and subcategories</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#37474f" data-bs-toggle="collapse" data-bs-target="#a-commission">
+          <i class="bi bi-percent text-white fs-4"></i>
+          <div>
+            <div class="action-title">Commission Rules</div>
+            <div class="action-meta">Platform-wide supplier commission configuration</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-commission">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">➕</span>
+              <div class="feat-text"><strong>Add Commission Rules</strong><span>Create global, per-supplier, or per-product commission rules</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔁</span>
+              <div class="feat-text"><strong>Toggle / Delete Rules</strong><span>Enable, disable, or remove commission rules at any time</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#558b2f" data-bs-toggle="collapse" data-bs-target="#a-stock">
+          <i class="bi bi-boxes text-white fs-4"></i>
+          <div>
+            <div class="action-title">Stock Visibility &amp; Supplier Management</div>
+            <div class="action-meta">View stock, manage suppliers, view low-stock alerts</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-stock">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">👁️</span>
+              <div class="feat-text"><strong>View Stock (Read-Only)</strong><span>View stock quantities for any product variant across all suppliers — cannot edit or adjust stock levels</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">⚠️</span>
+              <div class="feat-text"><strong>Low Stock Alerts</strong><span>View all variants below threshold across all suppliers</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🏭</span>
+              <div class="feat-text"><strong>Suspend / Activate Suppliers</strong><span>Toggle supplier account status; create new supplier accounts</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">📈</span>
+              <div class="feat-text"><strong>Price History</strong><span>View supplier price change history across all variants</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="col-12 col-lg-6">
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#00838f" data-bs-toggle="collapse" data-bs-target="#a-orders">
+          <i class="bi bi-receipt text-white fs-4"></i>
+          <div>
+            <div class="action-title">Order Management</div>
+            <div class="action-meta">View all orders and update order status</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-orders">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">👁️</span>
+              <div class="feat-text"><strong>View All Orders</strong><span>See every order across all distributors — status, items, customer, timestamps</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">📊</span>
+              <div class="feat-text"><strong>View Reports</strong><span>Platform-wide sales reports, user activity, product performance</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔄</span>
+              <div class="feat-text"><strong>Update Order Status</strong><span>Admin can change any order's status to any valid value (pending, confirmed, stockist_picked, at_distributor, out_for_delivery, delivered, cancelled) from the order detail page</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#4a148c" data-bs-toggle="collapse" data-bs-target="#a-impersonate">
+          <i class="bi bi-person-badge-fill text-white fs-4"></i>
+          <div>
+            <div class="action-title">User Impersonation</div>
+            <div class="action-meta">View as User — see the platform through any user's eyes</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-impersonate">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">👤</span>
+              <div class="feat-text"><strong>View as User button</strong><span>Admin can impersonate any user to debug issues or verify their experience</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔄</span>
+              <div class="feat-text"><strong>Switch Back</strong><span>A banner is shown while impersonating; admin clicks "Return to Admin" to restore their session — the stored user is verified as a superuser or admin role before restoring the session (prevents privilege escalation); impersonation data is cleared and admin is redirected to the dashboard</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">⚠️</span>
+              <div class="feat-text"><strong>Audit Trail</strong><span>Impersonation sessions are logged for accountability</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-card mb-3">
+        <div class="action-header collapsed" style="background:#00695c" data-bs-toggle="collapse" data-bs-target="#a-support">
+          <i class="bi bi-headset text-white fs-4"></i>
+          <div>
+            <div class="action-title">Support &amp; Utilities</div>
+            <div class="action-meta">Tickets, password resets, comprehensive reporting</div>
+          </div>
+          <i class="bi bi-chevron-down chevron fs-5"></i>
+        </div>
+        <div class="collapse" id="a-support">
+          <div class="action-body">
+            <div class="feat-item">
+              <span class="feat-icon">🎫</span>
+              <div class="feat-text"><strong>Support Tickets</strong><span>View and respond to open support tickets from users</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">🔑</span>
+              <div class="feat-text"><strong>Password Reset Requests</strong><span>Review and resolve user-submitted password reset requests</span></div>
+            </div>
+            <div class="feat-item">
+              <span class="feat-icon">📊</span>
+              <div class="feat-text"><strong>Export Reports</strong><span>Download comprehensive reports in Excel or CSV format: sales summary, commission breakdown, top products, top customers, distributor sales, and inventory status — all with optional date range filtering</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Cannot Do -->
+  <div class="cannot-box mt-4">
+    <h5 class="fw-bold mb-3" style="color:#c62828"><i class="bi bi-slash-circle-fill me-2"></i>What Admin CANNOT Do</h5>
+    <div class="cannot-item">
+      <i class="bi bi-x-circle-fill text-danger fs-5 flex-shrink-0"></i>
+      <div>
+        <strong class="d-block">Set product prices or distributor margins</strong>
+        <span class="small text-muted">Supplier prices, stockist charges, distributor margins — all off-limits for admin. The distributor's cost base (<code>base_price</code>) is auto-calculated from stockist pricing; admin never sets it.</span>
+      </div>
+    </div>
+    <div class="cannot-item">
+      <i class="bi bi-x-circle-fill text-danger fs-5 flex-shrink-0"></i>
+      <div>
+        <strong class="d-block">Fulfill or process orders directly</strong>
+        <span class="small text-muted">Day-to-day order fulfillment is the distributor's responsibility; admin status override is for exceptional cases only</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  LaKrish Mart Workflow Docs &nbsp;|&nbsp; Last updated: <span id="date"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('en-IN', {year:'numeric',month:'long',day:'numeric'});
+  document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(btn => {
+    const target = document.querySelector(btn.dataset.bsTarget);
+    target.addEventListener('show.bs.collapse', () => btn.classList.remove('collapsed'));
+    target.addEventListener('hide.bs.collapse', () => btn.classList.add('collapsed'));
+  });
+</script>
+</body>
+</html>

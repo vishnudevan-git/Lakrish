@@ -1,0 +1,106 @@
+{% extends 'distributors/base_dist.html' %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Store Settings{% endblock %}
+{% block nav_settings %}active{% endblock %}
+{% block content %}
+<div class="card border-0 shadow-sm p-4" style="max-width:520px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Service Area / Locality</label>
+      <input type="text" name="area" class="form-control" value="{{ dist.area }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Address</label>
+      <textarea name="address" class="form-control" rows="2">{{ dist.address }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Default Product Margin %</label>
+      <input type="number" name="default_margin_percent" class="form-control" step="0.5" min="0"
+             value="{{ dist.default_margin_percent }}">
+      <div class="form-text">Applied to all products unless overridden per product.</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Delivery Charge (₹)</label>
+      <input type="number" name="delivery_charge" class="form-control" step="0.01" min="0"
+             value="{{ dist.delivery_charge }}">
+    </div>
+    <div class="mb-4">
+      <label class="form-label fw-semibold">Free Delivery Above (₹)</label>
+      <input type="number" name="free_delivery_above" class="form-control" step="0.01" min="0"
+             value="{{ dist.free_delivery_above }}">
+      <div class="form-text">Set to 0 to always charge delivery.</div>
+    </div>
+
+    <div class="mb-4">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch"
+               name="allow_partial_shipment" value="1" id="partialShipSwitch"
+               {% if dist.allow_partial_shipment %}checked{% endif %}>
+        <label class="form-check-label fw-semibold" for="partialShipSwitch">
+          Allow Partial Shipment
+        </label>
+      </div>
+      <div class="form-text">
+        When enabled, items available in your stock are delivered to the customer immediately.
+        Items not in stock are back-ordered and can be fulfilled later from the order detail page.
+      </div>
+    </div>
+
+    <hr class="my-4">
+    <h6 class="fw-semibold mb-3">🎨 Store Theme</h6>
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Primary Theme Color</label>
+      <div class="d-flex align-items-center gap-3">
+        <input type="color" name="theme_color" class="form-control form-control-color"
+               value="{{ dist.theme_color|default:'#2e7d32' }}" title="Pick your store color">
+        <span class="small text-muted">This color is used for navbar, buttons, and accents in your customer-facing store.</span>
+      </div>
+      <div class="d-flex gap-2 mt-2">
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#2e7d32" onclick="this.form.theme_color.value='#2e7d32'" title="Green"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#1565c0" onclick="this.form.theme_color.value='#1565c0'" title="Blue"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#c62828" onclick="this.form.theme_color.value='#c62828'" title="Red"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#6a1b9a" onclick="this.form.theme_color.value='#6a1b9a'" title="Purple"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#e65100" onclick="this.form.theme_color.value='#e65100'" title="Orange"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#00838f" onclick="this.form.theme_color.value='#00838f'" title="Teal"></button>
+        <button type="button" class="btn btn-sm rounded-circle" style="width:32px;height:32px;background:#212121" onclick="this.form.theme_color.value='#212121'" title="Dark"></button>
+      </div>
+    </div>
+
+    <hr class="my-4">
+    <h6 class="fw-semibold mb-3">🆕 Auto-List New Products</h6>
+    <div class="mb-3">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch"
+               name="auto_list_new_products" value="1" id="autoListSwitch"
+               {% if dist.auto_list_new_products %}checked{% endif %}>
+        <label class="form-check-label fw-semibold" for="autoListSwitch">
+          Automatically list newly approved products to my customers
+        </label>
+      </div>
+      <div class="form-text">
+        When enabled, any product approved by admin is instantly listed in your store
+        using the margin settings below — no manual action needed.
+      </div>
+    </div>
+    <div class="row g-2 mb-3" id="autoListSettings">
+      <div class="col-6">
+        <label class="form-label small fw-semibold">Margin Mode</label>
+        <select name="auto_list_margin_mode" class="form-select form-select-sm">
+          <option value="percent" {% if dist.auto_list_margin_mode == 'percent' %}selected{% endif %}>% of price</option>
+          <option value="per_unit" {% if dist.auto_list_margin_mode == 'per_unit' %}selected{% endif %}>₹ per unit weight</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label class="form-label small fw-semibold">Margin Value</label>
+        <input type="number" name="auto_list_margin_value" class="form-control form-control-sm"
+               step="0.5" min="0" value="{{ dist.auto_list_margin_value }}"
+               placeholder="e.g. 10">
+        <div class="form-text">e.g. 10 = 10% or ₹10/kg rate</div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-success px-4">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

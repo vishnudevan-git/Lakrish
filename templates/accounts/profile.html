@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Profile — LaKrish Mart{% endblock %}
+{% block content %}
+<div class="container mt-4 mb-5">
+  <div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3 mb-4">
+      <div class="list-group rounded-0 border-0">
+        <div class="text-muted small fw-bold mb-2 ps-3">PERSONAL DETAILS</div>
+        <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action border-0 fw-bold border-start border-4 border-success text-success">Edit Profile</a>
+        <a href="{% url 'accounts:addresses' %}" class="list-group-item list-group-item-action border-0">Delivery Addresses</a>
+        
+        <div class="text-muted small fw-bold mt-4 mb-2 ps-3">MY ACCOUNT</div>
+        <a href="{% url 'orders:order_list' %}" class="list-group-item list-group-item-action border-0">My Orders</a>
+        <a href="{% url 'accounts:my_rewards' %}" class="list-group-item list-group-item-action border-0">🎁 Reward Points</a>
+      </div>
+    </div>
+    
+    <!-- Content -->
+    <div class="col-md-9">
+      <h4 class="mb-4 fw-bold">Personal Details</h4>
+      
+      <div class="card border-0 border-top border-success shadow-sm pt-2">
+        <div class="card-body">
+          <form method="post" action="{% url 'accounts:profile' %}">
+            {% csrf_token %}
+            
+            <div class="row align-items-center mb-3">
+              <div class="col-sm-3 text-muted fw-bold">First Name:</div>
+              <div class="col-sm-9">
+                <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}" required>
+              </div>
+            </div>
+            <hr class="border-light opacity-50">
+            
+            <div class="row align-items-center mb-3">
+              <div class="col-sm-3 text-muted fw-bold">Last Name:</div>
+              <div class="col-sm-9">
+                <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+              </div>
+            </div>
+            <hr class="border-light opacity-50">
+            
+            <div class="row align-items-center mb-3">
+              <div class="col-sm-3 text-muted fw-bold">Mobile Number:</div>
+              <div class="col-sm-9">
+                <input type="tel" class="form-control" name="phone" value="{{ user.phone }}" required>
+              </div>
+            </div>
+            <hr class="border-light opacity-50">
+            
+            <div class="row align-items-center mb-4">
+              <div class="col-sm-3 text-muted fw-bold">Email:</div>
+              <div class="col-sm-9">
+                <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+              </div>
+            </div>
+            
+            <button type="submit" class="btn btn-success fw-bold px-4">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

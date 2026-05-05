@@ -1,0 +1,121 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Stockists{% endblock %}
+{% block page_title %}Manage Stockists{% endblock %}
+{% block sidebar %}
+  {% include 'admin_panel/partials/sidebar.html' %}
+{% endblock %}
+{% block content %}
+
+<!-- Tab bar -->
+<div class="d-flex gap-2 mb-3 flex-wrap align-items-center">
+  <a href="?status=active" class="btn btn-sm {% if status_filter == 'active' %}btn-success{% else %}btn-outline-success{% endif %}">
+    <i class="bi bi-check-circle me-1"></i>Active
+    <span class="badge {% if status_filter == 'active' %}bg-white text-success{% else %}bg-success{% endif %} ms-1">{{ active_count }}</span>
+  </a>
+  <a href="?status=suspended" class="btn btn-sm {% if status_filter == 'suspended' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+    <i class="bi bi-slash-circle me-1"></i>Suspended
+    <span class="badge {% if status_filter == 'suspended' %}bg-white text-danger{% else %}bg-danger{% endif %} ms-1">{{ suspended_count }}</span>
+  </a>
+  <a href="?status=all" class="btn btn-sm {% if status_filter == 'all' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+    <i class="bi bi-list me-1"></i>All
+  </a>
+  <div class="ms-auto d-flex gap-2 flex-shrink-0">
+    <a href="{% url 'admin_panel:stockist_restock' %}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-arrow-repeat me-1"></i>Restock Requests
+    </a>
+    <a href="{% url 'admin_panel:stockist_create' %}" class="btn btn-success btn-sm shadow-sm">
+      <i class="bi bi-plus-lg me-1"></i>Create Stockist
+    </a>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="card border-0 shadow-sm p-3 mb-3">
+  <form method="get" id="stockistFilterForm" class="d-flex flex-wrap gap-2 align-items-center">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <input type="text" name="q" class="form-control form-control-sm" style="max-width:240px"
+           placeholder="Search company / username" value="{{ search }}"
+           onchange="document.getElementById('stockistFilterForm').submit()">
+    {% if search %}
+    <a href="?status={{ status_filter }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    {% endif %}
+    <span class="text-muted small ms-auto">{{ stockists|length }} stockist{{ stockists|length|pluralize }}</span>
+    {% include 'partials/column_toggle.html' with table_id="stockistTable" count=stockists|length %}
+  </form>
+</div>
+
+<!-- Desktop table -->
+<div class="card border-0 shadow-sm d-none d-md-block">
+  <div class="table-wrap">
+    <table class="table align-middle mb-0" id="stockistTable">
+      <thead class="table-light">
+        <tr>
+          <th data-col="name">Company</th>
+          <th data-col="username">Username</th>
+          <th data-col="area">Area</th>
+          <th data-col="status">Status</th>
+          <th data-col="actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in stockists %}
+        <tr>
+          <td class="fw-semibold">
+            <a href="{% url 'admin_panel:user_detail' s.user.pk %}" class="text-decoration-none">{{ s.company_name }}</a>
+          </td>
+          <td>
+            <div>{{ s.user.get_full_name|default:s.user.username }}</div>
+            <div class="text-muted small">{{ s.user.username }}</div>
+          </td>
+          <td>{{ s.area|default:"—" }}</td>
+          <td><span class="badge {% if s.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ s.get_status_display }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'admin_panel:user_detail' s.user.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+              <a href="{% url 'admin_panel:stockist_toggle' s.pk %}" class="btn btn-sm {% if s.status == 'active' %}btn-warning{% else %}btn-success{% endif %}"
+                 data-confirm="{% if s.status == 'active' %}Suspend {{ s.company_name }}? They won't be able to access their portal.{% else %}Activate {{ s.company_name }}?{% endif %}"
+                 data-confirm-title="{% if s.status == 'active' %}Suspend Stockist?{% else %}Activate Stockist?{% endif %}"
+                 data-confirm-type="{% if s.status == 'active' %}warning{% else %}success{% endif %}"
+                 data-confirm-icon="{% if s.status == 'active' %}⚠️{% else %}✅{% endif %}">
+                {% if s.status == 'active' %}Suspend{% else %}Activate{% endif %}
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No stockists found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Mobile cards -->
+<div class="d-md-none">
+  {% for s in stockists %}
+  <div class="card border-0 shadow-sm mb-2 p-3">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+      <div>
+        <div class="fw-semibold">
+          <a href="{% url 'admin_panel:user_detail' s.user.pk %}" class="text-decoration-none text-dark">{{ s.company_name }}</a>
+        </div>
+        <div class="text-muted small">{{ s.area|default:"—" }} · {{ s.user.get_full_name|default:s.user.username }}</div>
+      </div>
+      <span class="badge {% if s.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">{{ s.get_status_display }}</span>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'admin_panel:stockist_toggle' s.pk %}" class="btn btn-sm {% if s.status == 'active' %}btn-warning{% else %}btn-success{% endif %} flex-fill"
+         data-confirm="{% if s.status == 'active' %}Suspend {{ s.company_name }}?{% else %}Activate {{ s.company_name }}?{% endif %}"
+         data-confirm-title="{% if s.status == 'active' %}Suspend?{% else %}Activate?{% endif %}"
+         data-confirm-type="{% if s.status == 'active' %}warning{% else %}success{% endif %}"
+         data-confirm-icon="{% if s.status == 'active' %}⚠️{% else %}✅{% endif %}">
+        {% if s.status == 'active' %}Suspend{% else %}Activate{% endif %}
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-muted text-center py-4">No stockists found.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

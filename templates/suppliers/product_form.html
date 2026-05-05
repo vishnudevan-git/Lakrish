@@ -1,0 +1,523 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block sidebar %}
+  <a class="nav-link" href="{% url 'suppliers:dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+  <a class="nav-link" href="{% url 'suppliers:product_list' %}"><i class="bi bi-box-seam"></i> My Products</a>
+  <a class="nav-link active" href="{% url 'suppliers:product_add' %}"><i class="bi bi-plus-circle"></i> Add Product</a>
+  <a class="nav-link" href="{% url 'suppliers:stock_manage' %}"><i class="bi bi-layers"></i> Manage Stock</a>
+  <a class="nav-link" href="{% url 'suppliers:orders' %}"><i class="bi bi-receipt"></i> Orders</a>
+  <a class="nav-link" href="{% url 'suppliers:restock_requests' %}"><i class="bi bi-arrow-repeat"></i> Restock Requests</a>
+  <a class="nav-link" href="{% url 'support:my_tickets' %}"><i class="bi bi-headset"></i> Support</a>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" id="productForm">
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  <div class="row g-3">
+
+    <!-- LEFT: Product Info -->
+    <div class="col-12 col-md-5">
+      <div class="card border-0 shadow-sm p-3 mb-3">
+        <h6 class="fw-semibold mb-3">📦 Product Info</h6>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Product Name *</label>
+          {{ form.name }}
+          {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Category *</label>
+          {{ form.category }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          {{ form.description }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Product Image</label>
+          {{ form.image }}
+          <input type="hidden" name="image_url" id="imageUrlField">
+        </div>
+      </div>
+
+      <!-- Stock & Price -->
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-semibold mb-3">📊 Stock & Pricing</h6>
+        <div class="row g-2 mb-3">
+          <div class="col-7">
+            <label class="form-label small fw-semibold">Total Stock *</label>
+            {{ form.stock_amount }}
+          </div>
+          <div class="col-5">
+            <label class="form-label small fw-semibold">Unit</label>
+            {{ form.stock_unit }}
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">
+            Selling Price (₹) *
+            <span class="text-muted fw-normal" id="priceLabel">per kg / per litre / per 100 pcs</span>
+          </label>
+          {{ form.price_per_kg }}
+          <div class="form-text">e.g. if 1kg costs ₹200, enter 200</div>
+        </div>
+        <button type="button" class="btn btn-success w-100 d-none" id="generateBtn"></button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Pack Sizes -->
+    <div class="col-12 col-md-7">
+      <div class="card border-0 shadow-sm p-3">
+        <h6 class="fw-semibold mb-3">🎁 Pack Sizes</h6>
+        <p class="text-muted small mb-2">Select pack sizes. Price auto-calculates — or switch to manual to set each price individually.</p>
+
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="manualPriceToggle">
+            <label class="form-check-label small" for="manualPriceToggle">Manual price per pack size</label>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="mrpToggle" {% if product.show_mrp %}checked{% endif %}>
+            <label class="form-check-label small" for="mrpToggle">Show MRP <span class="text-muted">(strikethrough for customers)</span></label>
+          </div>
+          <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" name="allow_loose_distribution"
+                   id="looseToggle" value="1" {% if product.allow_loose_distribution %}checked{% endif %}>
+            <label class="form-check-label small" for="looseToggle">
+              Allow Loose Distribution
+              <span class="text-muted">(distributors can buy &amp; sell by weight without fixed packing)</span>
+            </label>
+          </div>
+        </div>
+        <!-- Hidden fields to submit pricing mode and MRP toggle -->
+        <input type="hidden" name="pricing_mode_field" id="pricingModeField" value="auto">
+        <input type="hidden" name="show_mrp_field" id="showMrpField" value="{{ product.show_mrp|yesno:'true,false' }}">
+
+        <!-- Pack size selector -->
+        <div class="mb-3">
+          <div class="d-flex flex-wrap gap-2" id="packBtns"></div>
+          <div class="form-text mt-1">Click a size to select it and reveal smaller/larger options. <span class="text-muted">Shift+click to toggle without expanding.</span></div>
+        </div>
+
+        <!-- Generated variants preview -->
+        <div id="variantPreview" class="mb-3"></div>
+
+        <!-- Hidden formset fields -->
+        <div id="variantForms" style="display:none">
+          {% for vform in formset %}
+          <div class="variant-row" data-index="{{ forloop.counter0 }}">
+            {% for field in vform %}{{ field }}{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-success px-4" id="saveBtn">Save Product</button>
+    <a href="{% url 'suppliers:product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+
+<!-- Image Upload Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+  <div id="imgToast" class="toast align-items-center text-bg-success border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">✅ Image uploaded successfully!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Full size hierarchy per unit type — min: 0.5g, max: 100kg | ml: 5ml→100L | qty: 1→100
+const SIZE_TREE = {
+  g: [
+    {label:'0.5g',  unit:0.5},
+    {label:'1g',    unit:1},
+    {label:'2g',    unit:2},
+    {label:'5g',    unit:5},
+    {label:'10g',   unit:10},
+    {label:'20g',   unit:20},
+    {label:'25g',   unit:25},
+    {label:'50g',   unit:50},
+    {label:'100g',  unit:100},
+    {label:'250g',  unit:250},
+    {label:'500g',  unit:500},
+    {label:'1kg',   unit:1000},
+    {label:'2kg',   unit:2000},
+    {label:'5kg',   unit:5000},
+    {label:'10kg',  unit:10000},
+    {label:'25kg',  unit:25000},
+    {label:'50kg',  unit:50000},
+    {label:'100kg', unit:100000},
+  ],
+  ml: [
+    {label:'5ml',   unit:5},
+    {label:'10ml',  unit:10},
+    {label:'25ml',  unit:25},
+    {label:'50ml',  unit:50},
+    {label:'100ml', unit:100},
+    {label:'250ml', unit:250},
+    {label:'500ml', unit:500},
+    {label:'1L',    unit:1000},
+    {label:'2L',    unit:2000},
+    {label:'5L',    unit:5000},
+    {label:'10L',   unit:10000},
+    {label:'25L',   unit:25000},
+    {label:'50L',   unit:50000},
+    {label:'100L',  unit:100000},
+  ],
+  qty: [
+    {label:'1 pc',   unit:1},
+    {label:'2 pcs',  unit:2},
+    {label:'5 pcs',  unit:5},
+    {label:'10 pcs', unit:10},
+    {label:'25 pcs', unit:25},
+    {label:'50 pcs', unit:50},
+    {label:'100 pcs',unit:100},
+  ],
+};
+SIZE_TREE.kg    = SIZE_TREE.g;
+SIZE_TREE.litre = SIZE_TREE.ml;
+
+// Default visible sizes per unit (shown initially)
+const DEFAULT_VISIBLE = {
+  g:     [50, 100, 250, 500],
+  kg:    [50, 100, 250, 500],
+  ml:    [50, 100, 250, 500],
+  litre: [50, 100, 250, 500],
+  qty:   [1, 5, 10, 25],
+};
+
+const stockUnitEl    = document.getElementById('id_stock_unit');
+const stockAmtEl     = document.getElementById('id_stock_amount');
+const priceEl        = document.getElementById('id_price_per_kg');
+const packBtnsEl     = document.getElementById('packBtns');
+const priceLabel     = document.getElementById('priceLabel');
+const variantPreview = document.getElementById('variantPreview');
+const manualToggle   = document.getElementById('manualPriceToggle');
+const mrpToggle      = document.getElementById('mrpToggle');
+const selected       = new Set();
+const manualPrices   = {};
+const manualMrps     = {};
+
+// Track which sizes are currently visible
+let visibleUnits = new Set();
+
+// Existing variants from server (for edit page)
+const existingVariants = {{ existing_variants_json|default:"[]"|safe }};
+
+function toBaseUnits(amount, unit) {
+  return (unit === 'kg' || unit === 'litre') ? parseFloat(amount) * 1000 : parseFloat(amount);
+}
+
+function calcAutoPrice(unitSize) {
+  const p = parseFloat(priceEl.value) || 0;
+  const divisor = (stockUnitEl.value === 'qty') ? 100 : 1000;
+  return Math.round((p / divisor) * unitSize * 100) / 100;
+}
+
+function renderPackBtns() {
+  // Render buttons WITHOUT clearing selected — preserve existing selections
+  const unit = stockUnitEl.value;
+  const tree = SIZE_TREE[unit] || [];
+  const defaults = DEFAULT_VISIBLE[unit] || [];
+
+  // On first render, show default sizes; preserve visibleUnits if already set
+  if (visibleUnits.size === 0) {
+    defaults.forEach(u => visibleUnits.add(u));
+    // Also add any pre-selected sizes
+    selected.forEach(u => visibleUnits.add(u));
+  }
+
+  rebuildButtons(tree, unit);
+
+  const labels = {kg:'per kg', g:'per kg', litre:'per litre', ml:'per litre', qty:'per 100 pieces'};
+  priceLabel.textContent = labels[unit] || '';
+}
+
+function rebuildButtons(tree, unit) {
+  packBtnsEl.innerHTML = '';
+
+  // Always include selected sizes in visible set
+  selected.forEach(u => visibleUnits.add(u));
+
+  const visible = tree.filter(s => visibleUnits.has(s.unit));
+
+  visible.forEach(size => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.unit = size.unit;
+    btn.dataset.label = size.label;
+    btn.className = selected.has(size.unit) ? 'btn btn-success btn-sm' : 'btn btn-outline-success btn-sm';
+    btn.textContent = size.label;
+
+    btn.addEventListener('click', function(e) {
+      if (e.shiftKey || e.ctrlKey) {
+        toggleSelect(size.unit, btn);
+        recalculate();
+        return;
+      }
+      toggleSelect(size.unit, btn);
+      expandAround(tree, size.unit);
+      rebuildButtons(tree, unit);
+      recalculate();
+    });
+
+    packBtnsEl.appendChild(btn);
+  });
+
+  if (visible.length === 0) {
+    packBtnsEl.innerHTML = '<span class="text-muted small">Select unit type to see pack sizes.</span>';
+  }
+}
+
+function toggleSelect(unit, btn) {
+  if (selected.has(unit)) {
+    selected.delete(unit);
+    if (btn) btn.className = 'btn btn-outline-success btn-sm';
+  } else {
+    selected.add(unit);
+    if (btn) btn.className = 'btn btn-success btn-sm';
+  }
+}
+
+function expandAround(tree, clickedUnit) {
+  const idx = tree.findIndex(s => s.unit === clickedUnit);
+  if (idx === -1) return;
+
+  // Show 2 smaller sizes (stop at index 0 — don't go below minimum)
+  for (let i = idx - 1; i >= Math.max(0, idx - 2); i--) {
+    visibleUnits.add(tree[i].unit);
+  }
+  // Show 2 larger sizes (stop at last index — don't go above maximum)
+  for (let i = idx + 1; i <= Math.min(tree.length - 1, idx + 2); i++) {
+    visibleUnits.add(tree[i].unit);
+  }
+  // Always keep selected sizes visible (re-added in rebuildButtons)
+}
+
+function recalculate() {
+  if (selected.size === 0) {
+    variantPreview.innerHTML = '<p class="text-muted small">Select pack sizes above to see preview.</p>';
+    updateFormset([]);
+    return;
+  }
+
+  // Capture current DOM MRP and price values BEFORE rebuilding the table
+  variantPreview.querySelectorAll('.manual-mrp').forEach(inp => {
+    const u = parseInt(inp.dataset.unit);
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) manualMrps[u] = val;
+  });
+  variantPreview.querySelectorAll('.manual-price').forEach(inp => {
+    const u = parseInt(inp.dataset.unit);
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) manualPrices[u] = val;
+  });
+  const masterBase = toBaseUnits(parseFloat(stockAmtEl.value) || 0, stockUnitEl.value);
+  const isManual   = manualToggle.checked;
+  const showMrp    = mrpToggle.checked;
+  const sorted     = [...selected].sort((a,b) => a - b);
+
+  let html = `<table class="table table-sm table-bordered mb-0">
+    <thead class="table-light"><tr>
+      <th>Pack Size</th>
+      <th>Price (₹) ${isManual ? '<span class="badge bg-info text-dark ms-1">editable</span>' : '<span class="text-muted small">auto</span>'}</th>
+      ${showMrp ? `<th>MRP (₹) <span class="badge bg-warning text-dark ms-1">editable</span></th>` : ''}
+      <th>Stock (units)</th>
+    </tr></thead><tbody>`;
+
+  const variants = [];
+  sorted.forEach(unitSize => {
+    const btn   = packBtnsEl.querySelector(`button[data-unit="${unitSize}"]`);
+    const label = btn ? btn.dataset.label : unitSize + '';
+    const auto  = calcAutoPrice(unitSize);
+    const price = isManual ? (manualPrices[unitSize] !== undefined ? manualPrices[unitSize] : auto) : auto;
+    const mrp   = manualMrps[unitSize] !== undefined ? manualMrps[unitSize] : price;
+    const stock = (masterBase && unitSize) ? Math.floor(masterBase / unitSize) : 0;
+
+    if (isManual) {
+      html += `<tr><td><strong>${label}</strong></td>
+        <td><input type="number" class="form-control form-control-sm manual-price" style="width:100px"
+             value="${parseFloat(price).toFixed(2)}" step="0.01" min="0" data-unit="${unitSize}"></td>
+        ${showMrp ? `<td><input type="number" class="form-control form-control-sm manual-mrp" style="width:100px"
+             value="${parseFloat(mrp).toFixed(2)}" step="0.01" min="0" data-unit="${unitSize}"></td>` : ''}
+        <td>${stock}</td></tr>`;
+    } else {
+      html += `<tr><td><strong>${label}</strong></td><td>₹${parseFloat(price).toFixed(2)}</td>
+        ${showMrp ? `<td><input type="number" class="form-control form-control-sm manual-mrp" style="width:100px"
+             value="${parseFloat(mrp).toFixed(2)}" step="0.01" min="0" data-unit="${unitSize}"></td>` : ''}
+        <td>${stock}</td></tr>`;
+    }
+    variants.push({label, price, mrp: showMrp ? mrp : null, stock, unit: unitSize});
+  });
+
+  html += '</tbody></table>';
+  variantPreview.innerHTML = html;
+
+  if (isManual) {
+    variantPreview.querySelectorAll('.manual-price').forEach(inp => {
+      inp.addEventListener('input', function() {
+        manualPrices[parseInt(this.dataset.unit)] = parseFloat(this.value) || 0;
+        const v = variants.find(x => x.unit === parseInt(this.dataset.unit));
+        if (v) v.price = parseFloat(this.value) || 0;
+        updateFormset(variants);
+      });
+    });
+  }
+  variantPreview.querySelectorAll('.manual-mrp').forEach(inp => {
+    inp.addEventListener('input', function() {
+      manualMrps[parseInt(this.dataset.unit)] = parseFloat(this.value) || 0;
+      const v = variants.find(x => x.unit === parseInt(this.dataset.unit));
+      if (v) v.mrp = parseFloat(this.value) || null;
+      updateFormset(variants);
+    });
+  });
+
+  updateFormset(variants);
+}
+
+function updateFormset(variants) {
+  const totalForms   = document.getElementById('id_variants-TOTAL_FORMS');
+  const initialForms = document.getElementById('id_variants-INITIAL_FORMS');
+  const container    = document.getElementById('variantForms');
+
+  // Remove ALL rows (saved + new) — we rebuild from scratch
+  container.querySelectorAll('.variant-row').forEach(r => r.remove());
+
+  // Reset initial forms to 0 so Django treats everything as new
+  if (initialForms) initialForms.value = '0';
+
+  // Read current MRP values from DOM inputs before rebuilding
+  variantPreview.querySelectorAll('.manual-mrp').forEach(inp => {
+    const u = parseInt(inp.dataset.unit);
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) manualMrps[u] = val;
+    const v = variants.find(x => x.unit === u);
+    if (v) v.mrp = val || null;
+  });
+
+  let idx = 0;
+  variants.forEach(v => {
+    const row = document.createElement('div');
+    row.className = 'variant-row';
+    row.dataset.new = '1';
+    row.innerHTML = `
+      <input type="text"   name="variants-${idx}-label"        value="${v.label}">
+      <input type="number" name="variants-${idx}-selling_price" value="${parseFloat(v.price).toFixed(2)}">
+      <input type="number" name="variants-${idx}-mrp"           value="${v.mrp !== null && v.mrp !== undefined ? parseFloat(v.mrp).toFixed(2) : ''}">
+      <input type="number" name="variants-${idx}-stock"         value="${v.stock}">
+      <input type="number" name="variants-${idx}-unit_grams"    value="${v.unit}">
+      <input type="checkbox" name="variants-${idx}-is_active" checked style="display:none">
+      <input type="hidden"  name="variants-${idx}-id" value="">`;
+    container.appendChild(row);
+    idx++;
+  });
+  totalForms.value = idx;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+
+// 1. Pre-load existing variants into selected + manualPrices BEFORE rendering buttons
+if (existingVariants.length > 0) {
+  existingVariants.forEach(v => {
+    const unit = parseFloat(v.unit_grams);
+    if (unit > 0) {
+      selected.add(unit);
+      visibleUnits.add(unit);
+      manualPrices[unit] = parseFloat(v.selling_price);
+      if (v.mrp) manualMrps[unit] = parseFloat(v.mrp);
+    }
+  });
+}
+
+// 2. Pre-set manual toggle from server-side pricing_mode
+const serverPricingMode = '{{ product.pricing_mode|default:"auto" }}';
+if (serverPricingMode === 'manual') {
+  manualToggle.checked = true;
+  document.getElementById('pricingModeField').value = 'manual';
+}
+
+// 2. Render buttons (will highlight pre-selected ones)
+renderPackBtns();
+
+// 3. If existing variants, show them in preview
+recalculate();
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+stockUnitEl.addEventListener('change', function() {
+  // Unit changed — clear selections and re-render
+  selected.clear();
+  visibleUnits.clear();
+  Object.keys(manualPrices).forEach(k => delete manualPrices[k]);
+  renderPackBtns();
+  recalculate();
+});
+stockAmtEl.addEventListener('input', recalculate);
+priceEl.addEventListener('input', recalculate);
+manualToggle.addEventListener('change', function() {
+  if (!this.checked) {
+    Object.keys(manualPrices).forEach(k => delete manualPrices[k]);
+  }
+  document.getElementById('pricingModeField').value = this.checked ? 'manual' : 'auto';
+  recalculate();
+});
+mrpToggle.addEventListener('change', function() {
+  document.getElementById('showMrpField').value = this.checked ? 'true' : 'false';
+  recalculate();
+});
+
+// On form submit — do a final DOM read of all MRP inputs before submitting
+document.getElementById('productForm').addEventListener('submit', function(e) {
+  // Block if no pack sizes selected
+  if (selected.size === 0) {
+    e.preventDefault();
+    alert('Please select at least one pack size before saving.');
+    return;
+  }
+
+  // Read ALL current MRP inputs directly from DOM (not from manualMrps cache)
+  variantPreview.querySelectorAll('.manual-mrp').forEach(inp => {
+    const u = parseInt(inp.dataset.unit);
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) manualMrps[u] = val;
+  });
+
+  // Also read price inputs to keep them in sync
+  variantPreview.querySelectorAll('.manual-price').forEach(inp => {
+    const u = parseInt(inp.dataset.unit);
+    const val = parseFloat(inp.value);
+    if (!isNaN(val)) manualPrices[u] = val;
+  });
+
+  // Rebuild formset with latest DOM values
+  const container = document.getElementById('variantForms');
+  const rows = container.querySelectorAll('.variant-row');
+  const currentVariants = [];
+  rows.forEach(row => {
+    const label = row.querySelector('[name$="-label"]')?.value;
+    const price = parseFloat(row.querySelector('[name$="-selling_price"]')?.value) || 0;
+    const unit  = parseInt(row.querySelector('[name$="-unit_grams"]')?.value) || 0;
+    const stock = parseInt(row.querySelector('[name$="-stock"]')?.value) || 0;
+    // Use DOM value directly — most up-to-date
+    const mrpInput = variantPreview.querySelector(`.manual-mrp[data-unit="${unit}"]`);
+    const mrp = mrpInput ? (parseFloat(mrpInput.value) || null) : (manualMrps[unit] !== undefined ? manualMrps[unit] : null);
+    if (label) currentVariants.push({label, price, mrp, stock, unit});
+  });
+  if (currentVariants.length > 0) updateFormset(currentVariants);
+});
+
+// ── Image upload toast ────────────────────────────────────────────────────────
+document.querySelector('input[type="file"]')?.addEventListener('change', function() {
+  if (this.files && this.files[0]) {
+    new bootstrap.Toast(document.getElementById('imgToast'), {delay: 3000}).show();
+  }
+});
+</script>
+{% endblock %}
